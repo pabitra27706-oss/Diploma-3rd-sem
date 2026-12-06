@@ -1480,3 +1480,168 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 }); /* ═══ End DOMContentLoaded ═══ */
+
+
+/* ============================================================
+   GLOBAL: Brave-first video links (Phase-12 safe)
+   ============================================================
+   The unit pages' "Watch & Learn" sections are plain external
+   <a> links. A web page cannot *launch* a different browser, so
+   "open in Brave first" is implemented entirely client-side:
+
+   - In Brave: links keep working normally — the video already
+     opens inside Brave (the browser you are reading in).
+   - Not in Brave: with the preference on, a left-click copies
+     the watch URL and tells the user to paste it in Brave;
+     modifier-clicks (Ctrl/Cmd/Shift) and the off state fall
+     back to YouTube, exactly as before.
+
+   No network requests, no iframes, no thumbnails: the link
+   href stays a plain https://www.youtube.com URL, so the
+   Phase-12 constraint holds with and without the preference. */
+
+(function () {
+  "use strict";
+
+  var PREF_KEY = "brave-video-links";
+  var braveDetection = null;
+
+  function prefOn() {
+    try {
+      return window.StudyStorage && StudyStorage.get(PREF_KEY, false) === true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function setPref(on) {
+    try {
+      if (window.StudyStorage) StudyStorage.set(PREF_KEY, on === true);
+    } catch (err) {
+      /* Storage unavailable (quota/recovery): keep working for this visit. */
+      window._bravePrefVolatile = on === true;
+    }
+  }
+
+  /* navigator.brave.isBrave() resolves true only in Brave itself. */
+  function isBrave() {
+    if (!braveDetection) {
+      braveDetection = Promise.resolve().then(function () {
+        try {
+          if (window.navigator && window.navigator.brave &&
+              typeof window.navigator.brave.isBrave === "function") {
+            return window.navigator.brave.isBrave();
+          }
+        } catch (err) { /* non-Brave browsers may not expose it at all */ }
+        return false;
+      });
+    }
+    return braveDetection;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var box = document.createElement("textarea");
+        box.value = text;
+        box.setAttribute("readonly", "");
+        box.style.position = "fixed";
+        box.style.opacity = "0";
+        document.body.appendChild(box);
+        box.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(box);
+        if (ok) { resolve(); } else { reject(new Error("execCommand failed")); }
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function renderToggle(button) {
+    var on = prefOn();
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+    button.querySelector(".video-brave-state").textContent = on ? "On" : "Off";
+  }
+
+  function init() {
+    var videos = document.querySelector("section.section#videos");
+    if (!videos) return;
+    var note = videos.querySelector(".video-note");
+    if (!note) return;
+
+    var row = document.createElement("div");
+    row.className = "video-brave-row";
+
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "video-brave-toggle";
+    button.setAttribute("aria-pressed", "false");
+    button.title = "Brave-first: when you browse in Brave, links open in Brave " +
+      "directly; elsewhere a click copies the link so you can paste it into " +
+      "Brave. YouTube stays as the fallback.";
+    button.appendChild(document.createTextNode("Prefer Brave for video links: "));
+    var state = document.createElement("span");
+    state.className = "video-brave-state";
+    state.textContent = "Off";
+    button.appendChild(state);
+
+    var hint = document.createElement("span");
+    hint.className = "video-brave-hint";
+    hint.textContent = "tries Brave first \u00b7 YouTube stays the fallback";
+
+    row.appendChild(button);
+    row.appendChild(hint);
+    note.insertAdjacentElement("afterend", row);
+
+    renderToggle(button);
+
+    button.addEventListener("click", function () {
+      var next = !prefOn();
+      setPref(next);
+      renderToggle(button);
+      if (next) {
+        isBrave().then(function (yes) {
+          if (yes) {
+            window.showToast("Brave detected \u2014 video links will open right here in Brave.", 3500, "success");
+          } else {
+            window.showToast("Brave-first is on. Clicks copy the video link; paste it in Brave. Ctrl+click still opens YouTube here.", 5000, "info");
+          }
+        });
+      } else {
+        window.showToast("Video links now open on YouTube directly.", 3000, "info");
+      }
+    });
+
+    /* Delegated interception on the watch-list links. */
+    videos.addEventListener("click", function (event) {
+      var link = event.target.closest ? event.target.closest("a.video-link") : null;
+      if (!link || !videos.contains(link)) return;
+      if (!prefOn()) return;                       /* plain YouTube behaviour */
+      if (event.button !== 0) return;              /* middle-click passthrough */
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;                                    /* modifier-click passthrough */
+      }
+      isBrave().then(function (inBrave) {
+        if (inBrave) return;                       /* default: opens in Brave */
+        event.preventDefault();
+        copyText(link.href).then(function () {
+          window.showToast("Link copied \u2014 paste it into Brave to watch there. " +
+            "YouTube remains the fallback: turn the toggle off or Ctrl+click.", 5200, "success");
+        }).catch(function () {
+          window.showToast("Could not copy automatically. Right-click the link and " +
+            "choose \u201cCopy link address\u201d to open it in Brave.", 5200, "warning");
+        });
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
