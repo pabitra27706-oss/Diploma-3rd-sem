@@ -5279,6 +5279,73 @@ body[data-page="unit"] .video-link-meta {
   color: var(--text-secondary);
 }
 
+/* Per-topic grouping inside the watch-list: exactly one curated video
+   per topic section (h2), each in its own labelled group. */
+body[data-page="unit"] .video-group {
+  margin: 1rem 0 1.25rem;
+}
+
+body[data-page="unit"] .video-group-title {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0 0 0.45rem;
+  color: var(--text-secondary);
+}
+
+body[data-page="unit"] .video-group .video-list {
+  margin: 0;
+}
+
+/* Brave-first preference row, injected by common.js. Pure client-side
+   link handling: no network requests, no iframes, no thumbnails. */
+body[data-page="unit"] .video-brave-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.6rem;
+  margin: 0.35rem 0 1.1rem;
+}
+
+body[data-page="unit"] .video-brave-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+body[data-page="unit"] .video-brave-toggle:hover,
+body[data-page="unit"] .video-brave-toggle:focus-visible {
+  border-color: var(--subject-color);
+}
+
+body[data-page="unit"] .video-brave-toggle[aria-pressed="true"] {
+  border-color: var(--subject-color);
+  background: var(--card-bg);
+  background: color-mix(in srgb, var(--subject-color) 12%, var(--card-bg));
+}
+
+body[data-page="unit"] .video-brave-state {
+  font-weight: 700;
+  color: var(--subject-color);
+}
+
+body[data-page="unit"] .video-brave-hint {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
 /* Honest disclaimer: these are hand-picked links, not endorsed material. */
 body[data-page="unit"] .video-note {
   margin: 0 0 0.9rem;

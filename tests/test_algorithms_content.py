@@ -108,7 +108,11 @@ class AlgorithmsContentTests(unittest.TestCase):
             self.assertNotRegex(visible,r'CST20\d|P00\d-Q\d|`')
             self.assertNotRegex(raw,r'<iframe|ytimg\.com|youtube-nocookie')
             links=re.findall(r'href="https://www.youtube.com/watch\?v=[^\"]+"',raw)
-            self.assertEqual(len(links),3)
+            # One curated video per topic: link count equals group count,
+            # and each unit keeps its own group count.
+            groups=len(re.findall(r'<div class="video-group">',raw))
+            self.assertEqual(len(links),groups)
+            self.assertEqual(groups,{1:7,2:5,3:6,4:4,5:9}[unit])
             svgs=re.findall(r'<svg\b.*?</svg>',raw,re.S);self.assertEqual(len(svgs),count)
             for svg in svgs:
                 self.assertIn('role="img"',svg);self.assertIn('<title ',svg);self.assertIn('<desc ',svg)
