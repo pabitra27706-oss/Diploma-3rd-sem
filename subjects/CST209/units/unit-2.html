@@ -321,6 +321,17 @@ BUBBLE-SORT(A, n)
       break   // Array already sorted — optimization
         </pre>
       </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Bubble Sort</div>
+        <p><strong>Input:</strong> A list of n elements. <strong>Output:</strong> The list sorted in ascending order.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Repeat up to n − 1 passes:</strong> Keep track of how many passes have finished so the already-settled largest items at the end do not need to be rechecked.</li>
+          <li><strong>Start a swap flag:</strong> At the beginning of each pass, note that no elements have been swapped yet.</li>
+          <li><strong>Compare neighbours left to right:</strong> Walk through every adjacent pair in the unsorted part of the list. If the left item is greater than the right item, swap them and record that a swap occurred.</li>
+          <li><strong>Stop early if sorted:</strong> After finishing a pass, if no swap occurred at all, the entire list is already in order, so stop immediately.</li>
+          <li><strong>Output the result:</strong> Once all required passes finish (or an early exit happens), the list is sorted.</li>
+        </ol>
+      </div>
       <div class="trace-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: A = [64, 34, 25, 12]</div>
         <div class="trace-step"><span class="step-label">Pass 1:</span> [34, 25, 12, <span class="highlight-el">64</span>] — 64 bubbles to end</div>
@@ -359,6 +370,17 @@ SELECTION-SORT(A, n)
     if minIdx != i
       swap(A[i], A[minIdx])
         </pre>
+      </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Selection Sort</div>
+        <p><strong>Input:</strong> A list of n elements. <strong>Output:</strong> The list sorted in ascending order.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Walk through positions 1 to n − 1:</strong> Treat the current position as the start of the unsorted portion (everything before it is already sorted).</li>
+          <li><strong>Assume the current item is smallest:</strong> Remember the current position as the location of the smallest element found so far.</li>
+          <li><strong>Search the rest of the unsorted part:</strong> Scan every element after the current position. Whenever you find a smaller value, update the remembered position of the smallest element.</li>
+          <li><strong>Swap into place:</strong> If the smallest element is not already at the current position, swap the current element with that smallest element.</li>
+          <li><strong>Move to the next position:</strong> Repeat until only one element remains at the end; the entire list is now sorted.</li>
+        </ol>
       </div>
       <div class="trace-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: A = [64, 25, 12, 22]</div>
@@ -399,6 +421,17 @@ INSERTION-SORT(A, n)
       j = j - 1
     A[j+1] = key
         </pre>
+      </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Insertion Sort</div>
+        <p><strong>Input:</strong> A list of n elements. <strong>Output:</strong> The list sorted in ascending order.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Treat the first element as sorted:</strong> A single element on its own is already in order.</li>
+          <li><strong>Pick the next unsorted element:</strong> Starting from the second element and moving through the last, copy the current element aside as the key to insert.</li>
+          <li><strong>Shift larger sorted items right:</strong> Looking backwards through the sorted region directly before the key, move each element that is strictly greater than the key one slot to the right to make room.</li>
+          <li><strong>Insert the key:</strong> Stop shifting as soon as you reach the start of the list or an element less than or equal to the key, then place the key into the open slot.</li>
+          <li><strong>Repeat until finished:</strong> After the last element is inserted, the whole list is sorted.</li>
+        </ol>
       </div>
       <div class="trace-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: A = [5, 2, 4, 1]</div>
@@ -443,6 +476,17 @@ SHELL-SORT(A, n)
       A[j] = temp
     gap = floor(gap / 2)
         </pre>
+      </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Shell Sort</div>
+        <p><strong>Input:</strong> A list of n elements. <strong>Output:</strong> The list sorted in ascending order.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Choose the starting gap:</strong> Set the gap to half the length of the list, rounded down to a whole number.</li>
+          <li><strong>Repeat while the gap is positive:</strong> Carry out a gapped insertion sort for every element from the gap position through the end of the list.</li>
+          <li><strong>Shift elements that are one gap apart:</strong> Copy the current item aside. Looking backwards in jumps of size gap, shift every earlier element that is greater than this saved item forward by one gap.</li>
+          <li><strong>Place the saved item:</strong> Put the saved item into the gap position opened by those shifts.</li>
+          <li><strong>Shrink the gap:</strong> Divide the gap by 2 (rounding down) and repeat. The final pass uses a gap of 1, which finishes with a normal insertion sort on an almost-sorted list.</li>
+        </ol>
       </div>
       <div class="trace-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: A = [8, 3, 6, 1, 5], gap=2 then gap=1</div>
@@ -505,6 +549,23 @@ MERGE(A, left, mid, right)
   Copy remaining L[] or R[] elements to A[]
         </pre>
       </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Merge Sort</div>
+        <p><strong>Input:</strong> A list of elements between a start position and an end position. <strong>Output:</strong> That portion of the list sorted in ascending order.</p>
+        <p style="margin-top:0.4rem;"><strong>Splitting phase (Merge Sort):</strong></p>
+        <ol style="margin:0.3rem 0 0.6rem 1.25rem;line-height:1.8;">
+          <li><strong>Base case:</strong> If the segment has zero or one element, it is already sorted, so stop.</li>
+          <li><strong>Divide at the midpoint:</strong> Find the middle position to split the segment into a left half and a right half.</li>
+          <li><strong>Sort both halves:</strong> Recursively apply Merge Sort to the left half, then to the right half.</li>
+          <li><strong>Combine:</strong> Merge the two sorted halves back together into one sorted segment.</li>
+        </ol>
+        <p><strong>Combining phase (Merge):</strong></p>
+        <ol style="margin:0.3rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Copy into temporary lists:</strong> Save the sorted left half and the sorted right half into two separate temporary lists.</li>
+          <li><strong>Pick the smaller front item:</strong> Start at the front of both temporary lists. Compare their front items, copy the smaller one (choosing from the left list on a tie to keep the sort stable) into the next slot of the original list, and advance in whichever temporary list you took from.</li>
+          <li><strong>Copy any leftovers:</strong> Once one temporary list runs out, copy all remaining items from the other temporary list straight into the end of the original segment.</li>
+        </ol>
+      </div>
       <div class="trace-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: A = [38, 27, 43, 3]</div>
         <div class="trace-step"><span class="step-label">Divide:</span> [38,27] and [43,3]</div>
@@ -554,6 +615,24 @@ PARTITION(A, low, high)
   swap(A[i+1], A[high])
   return i + 1
         </pre>
+      </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Quick Sort (Lomuto Partition)</div>
+        <p><strong>Input:</strong> A list segment between a start position and an end position. <strong>Output:</strong> That segment sorted in ascending order.</p>
+        <p style="margin-top:0.4rem;"><strong>Recursive sorting phase (Quick Sort):</strong></p>
+        <ol style="margin:0.3rem 0 0.6rem 1.25rem;line-height:1.8;">
+          <li><strong>Base case:</strong> If the segment contains zero or one element, it is already sorted, so stop.</li>
+          <li><strong>Partition around a pivot:</strong> Rearrange the segment using the partition procedure below so the pivot lands in its final sorted position.</li>
+          <li><strong>Sort the left side:</strong> Recursively apply Quick Sort to all elements strictly before the pivot's final position.</li>
+          <li><strong>Sort the right side:</strong> Recursively apply Quick Sort to all elements strictly after the pivot's final position.</li>
+        </ol>
+        <p><strong>Partition phase (Lomuto scheme):</strong></p>
+        <ol style="margin:0.3rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Choose the pivot:</strong> Pick the last element of the current segment as the pivot.</li>
+          <li><strong>Track the small-elements boundary:</strong> Start a boundary marker just before the first position of the segment. Everything up to this marker will hold values less than or equal to the pivot.</li>
+          <li><strong>Scan left to right:</strong> Examine each element from the start up to the item right before the pivot. Whenever an element is less than or equal to the pivot, advance the boundary marker by one and swap the current element into that boundary slot.</li>
+          <li><strong>Place the pivot:</strong> Swap the pivot (from the end of the segment) into the slot immediately after the boundary marker, and return that slot as the pivot's final position.</li>
+        </ol>
       </div>
       <div class="trace-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: A = [10, 7, 8, 9, 1, 5], pivot=5 (last)</div>
@@ -614,6 +693,22 @@ HEAP-SORT(A, n)
     swap(A[0], A[i])
     HEAPIFY(A, i, 0)
         </pre>
+      </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Heap Sort</div>
+        <p><strong>Input:</strong> A list of n elements. <strong>Output:</strong> The list sorted in ascending order.</p>
+        <p style="margin-top:0.4rem;"><strong>Restoring the max-heap rule (Heapify):</strong></p>
+        <ol style="margin:0.3rem 0 0.6rem 1.25rem;line-height:1.8;">
+          <li><strong>Identify the node and its children:</strong> Assume the current node is the largest among itself and its left and right children (within the active heap size).</li>
+          <li><strong>Find the largest of the three:</strong> If the left child exists inside the active heap and is greater than the current largest, mark the left child as largest. Do the same check for the right child.</li>
+          <li><strong>Swap and sift down if needed:</strong> If one of the children is larger than the parent, swap the parent with that larger child and repeat Heapify starting from the child's position until the node settles in place.</li>
+        </ol>
+        <p><strong>Main sorting procedure (Heap Sort):</strong></p>
+        <ol style="margin:0.3rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Build a max-heap:</strong> Starting from the last non-leaf node and working backwards up to the root, call Heapify on each node. Leaves need no repair. When this finishes, the largest element sits at the root.</li>
+          <li><strong>Extract the maximum repeatedly:</strong> Move from the last position backwards down to the second position. Swap the root (largest remaining element) with the current end position, shrink the active heap size by one so that settled element is locked in place, and call Heapify on the root to restore the max-heap property.</li>
+          <li><strong>Finish:</strong> When only one element remains at the root, the entire list is sorted in ascending order.</li>
+        </ol>
       </div>
       <div class="trace-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: A = [4, 10, 3, 5, 1]</div>
@@ -689,6 +784,17 @@ COUNT-SORT(A, n, k)
   Copy B to A
         </pre>
       </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Count Sort (Counting Sort)</div>
+        <p><strong>Input:</strong> A list of n non-negative integers whose largest value is at most k. <strong>Output:</strong> The list sorted in ascending order.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Initialize the count table:</strong> Create a count array covering every possible integer value from 0 to k, and set every count to zero.</li>
+          <li><strong>Count frequencies:</strong> Scan the input list from start to end. For each element, increase the count at the matching value slot by 1.</li>
+          <li><strong>Compute running totals (prefix sums):</strong> Walk through the count table from value 1 up to k, adding the previous slot's total to the current slot. Each slot now tells you the exact ending position of that value in the sorted output.</li>
+          <li><strong>Build the output list backwards:</strong> Create an empty output list of size n. Traverse the original input list from the last element back to the first: look up the element's ending position from the count table, place the element at that position (shifted by one for zero-based indexing), and decrease that count by 1. Going backwards keeps equal items in their original relative order.</li>
+          <li><strong>Copy back:</strong> Copy all elements from the output list back into the original list and stop.</li>
+        </ol>
+      </div>
       <div class="trace-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: A = [4, 2, 2, 8, 3, 3, 1], k=8</div>
         <div class="trace-step"><span class="step-label">Count:</span> C = [0,1,2,2,1,0,0,0,1] (index = value)</div>
@@ -726,6 +832,16 @@ RADIX-SORT(A, n, d)
     // (using 10 buckets for decimal digits)
         </pre>
       </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Radix Sort (LSD)</div>
+        <p><strong>Input:</strong> A list of n non-negative integers with at most d digits. <strong>Output:</strong> The list sorted in ascending order.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Start at the rightmost digit:</strong> Begin with the ones place (treating any missing higher digits on shorter numbers as 0).</li>
+          <li><strong>Sort stably by the current digit:</strong> Use a stable sort such as Counting Sort (with 10 slots for digits 0 through 9) to reorder the entire list based only on the current digit place.</li>
+          <li><strong>Keep earlier digit order intact:</strong> Because the per-digit sort is stable, two numbers sharing the same current digit remain ordered by the less significant digits already processed.</li>
+          <li><strong>Move left one place at a time:</strong> Repeat for the tens place, hundreds place, and so on until all d digit places have been processed. The list is now completely sorted.</li>
+        </ol>
+      </div>
       <div class="trace-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: A = [170, 45, 75, 90, 802, 24, 2, 66]</div>
         <div class="trace-step"><span class="step-label">Sort by ones digit:</span> [170, 90, 802, 2, 24, 45, 75, 66]</div>
@@ -762,6 +878,16 @@ BUCKET-SORT(A, n)
     Sort bucket B[i] using insertion sort
   Concatenate B[0], B[1], ..., B[n-1] into A
         </pre>
+      </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Bucket Sort</div>
+        <p><strong>Input:</strong> A list of n numbers in the half-open range from 0 (inclusive) up to 1 (exclusive). <strong>Output:</strong> The list sorted in ascending order.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Create empty buckets:</strong> Set up n empty buckets, numbered from 0 to n − 1, each holding one equal slice of the input range.</li>
+          <li><strong>Distribute each element:</strong> For every number in the input list, multiply it by n and round down to pick its bucket number, then place the number into that bucket.</li>
+          <li><strong>Sort each bucket separately:</strong> Sort the items inside each non-empty bucket individually using Insertion Sort (or another stable sort).</li>
+          <li><strong>Join the buckets in order:</strong> Read all buckets from bucket 0 through bucket n − 1 and append their sorted elements back into the original list.</li>
+        </ol>
       </div>
       <div class="complexity-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-chart-line"></i> Complexity: Bucket Sort</div>

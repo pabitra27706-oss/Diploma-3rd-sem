@@ -255,6 +255,19 @@ Algorithm FindMax(A, n)
           </ul>
         </div>
 
+        <div class="algo-box" style="margin-top:0.6rem;">
+          <div class="box-title">
+            <i class="fas fa-list-ol"></i> Algorithm (Plain English): Find Maximum Element
+          </div>
+          <p><strong>Input:</strong> A non-empty list of n comparable elements. <strong>Output:</strong> The largest element in the list.</p>
+          <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+            <li><strong>Assume the first item is largest:</strong> Set the current maximum value equal to the first element of the list.</li>
+            <li><strong>Scan the remaining items:</strong> Visit each remaining element one by one, from the second element through the last element.</li>
+            <li><strong>Compare and update:</strong> If the current element is greater than the stored maximum, replace the stored maximum with this current element.</li>
+            <li><strong>Return the answer:</strong> After every element has been checked, output the stored maximum value and stop.</li>
+          </ol>
+        </div>
+
         <div class="tip-box">
           <div class="box-title">
             <i class="fas fa-lightbulb"></i> Exam Tip
@@ -586,6 +599,23 @@ POP(S)
   x ← S[S.top]
   S.top ← S.top−1
   return x</code></pre>
+<div class="algo-box" style="margin-top:0.6rem;">
+  <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Stack Push and Pop</div>
+  <p><strong>Setup:</strong> A fixed-capacity array representing a stack, where the top marker starts at one position before the first slot (indicating an empty stack).</p>
+  <p style="margin-top:0.4rem;"><strong>To Push (insert a new value):</strong></p>
+  <ol style="margin:0.3rem 0 0.6rem 1.25rem;line-height:1.8;">
+    <li><strong>Check if the stack is full:</strong> If the top marker is already at the last available slot of the array, report stack overflow and stop without changing the stack.</li>
+    <li><strong>Move the top marker up:</strong> Advance the top marker by one slot.</li>
+    <li><strong>Store the value:</strong> Place the new item into the slot pointed to by the top marker, then stop.</li>
+  </ol>
+  <p><strong>To Pop (remove and return the top value):</strong></p>
+  <ol style="margin:0.3rem 0 0 1.25rem;line-height:1.8;">
+    <li><strong>Check if the stack is empty:</strong> If the top marker indicates no elements are present, report stack underflow and stop.</li>
+    <li><strong>Save the top value:</strong> Copy the element currently at the top marker into a temporary variable.</li>
+    <li><strong>Move the top marker down:</strong> Decrease the top marker by one slot so the removed item is no longer part of the stack.</li>
+    <li><strong>Return the item:</strong> Output the saved value and stop.</li>
+  </ol>
+</div>
 <p>For capacity 2, PUSH 7 then PUSH 9 leaves top=1; another PUSH fails without changing the stack. POP returns 9 then 7, leaving top=−1; another POP underflows. Both valid operations are Θ(1). Recursion uses a call stack: the newest unfinished call returns first. The ADT is linear in logical order even when its implementation uses linked nodes.</p>
 <p><strong>Queue — Tier S reference:</strong> with circular-array capacity c, track front=0,size=0. ENQUEUE(x): if size=c report overflow; otherwise place x at (front+size) mod c and increment size. DEQUEUE(): if size=0 report underflow; otherwise save A[front], set front=(front+1) mod c, decrement size and return the saved value. This avoids shifting all elements, uses every slot because size distinguishes full from empty, and costs Θ(1) per operation. Enqueuing 7 then 9 dequeues 7 first, the opposite of a stack.</p>
 </div>
@@ -975,6 +1005,19 @@ Algorithm DivideAndConquer(Problem P)
           </pre>
         </div>
 
+        <div class="algo-box" style="margin-top:0.6rem;">
+          <div class="box-title">
+            <i class="fas fa-list-ol"></i> Algorithm (Plain English): Divide and Conquer
+          </div>
+          <p><strong>Input:</strong> A problem instance to solve. <strong>Output:</strong> The solution to that problem.</p>
+          <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+            <li><strong>Check the base case:</strong> If the problem is already small enough to solve directly, compute its answer right away and return it.</li>
+            <li><strong>Divide:</strong> Otherwise, split the problem into two or more smaller, independent sub-problems of the same kind.</li>
+            <li><strong>Conquer:</strong> Solve each smaller sub-problem recursively by applying this exact same procedure to it.</li>
+            <li><strong>Combine:</strong> Merge the solutions of all sub-problems together to form the solution to the original problem, then return it.</li>
+          </ol>
+        </div>
+
         <h3 id="programming-models-greedy-method"><i class="fas fa-hand-holding-usd"></i> Greedy Method</h3>
 
         <div class="concept-box">
@@ -1041,6 +1084,25 @@ fibDP(n):
   return dp[n]
           </pre>
           <p><strong>Improvement:</strong> DP reduces time from exponential to linear by storing results.</p>
+        </div>
+
+        <div class="algo-box" style="margin-top:0.6rem;">
+          <div class="box-title">
+            <i class="fas fa-list-ol"></i> Algorithm (Plain English): Fibonacci (Recursive vs Dynamic Programming)
+          </div>
+          <p><strong>Input:</strong> A non-negative integer n. <strong>Output:</strong> The n-th Fibonacci number.</p>
+          <p style="margin-top:0.4rem;"><strong>Plain recursive version:</strong></p>
+          <ol style="margin:0.3rem 0 0.6rem 1.25rem;line-height:1.8;">
+            <li><strong>Handle the base cases:</strong> If n is 0 or 1, return n directly.</li>
+            <li><strong>Recurse and add:</strong> Otherwise, compute the (n − 1)-th and (n − 2)-th Fibonacci numbers separately by calling the same procedure again, then return their sum.</li>
+          </ol>
+          <p><strong>Dynamic programming (bottom-up) version:</strong></p>
+          <ol style="margin:0.3rem 0 0 1.25rem;line-height:1.8;">
+            <li><strong>Create a table of results:</strong> Prepare a list to store each Fibonacci number from position 0 up to position n.</li>
+            <li><strong>Fill in the starting values:</strong> Record 0 as the answer for position 0 and 1 as the answer for position 1.</li>
+            <li><strong>Build up in order:</strong> For each position from 2 through n, add the two previously stored answers directly before it and save the sum in the current position.</li>
+            <li><strong>Return the answer:</strong> Output the value stored at position n and stop. (If n is 0, return 0 directly without reading position 1.)</li>
+          </ol>
         </div>
 
         <h3 id="programming-models-comparison-of-the-three-models"><i class="fas fa-balance-scale"></i> Comparison of the Three Models</h3>

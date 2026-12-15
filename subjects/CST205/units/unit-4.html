@@ -678,6 +678,16 @@ Therefore:         n0 = n2 + 1.  Leaves always exceed
 4. preorder(node->right)</pre>
       </div>
 
+      <div class="algo-box">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Pre-order Traversal</div>
+        <ol style="margin:0.4rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Stop at an empty branch:</strong> If the current node does not exist, return immediately.</li>
+          <li><strong>Visit the current node first:</strong> Record or print the value stored at the current node.</li>
+          <li><strong>Traverse the left subtree:</strong> Repeat this exact pre-order process starting from the node's left child.</li>
+          <li><strong>Traverse the right subtree:</strong> Repeat this exact pre-order process starting from the node's right child.</li>
+        </ol>
+      </div>
+
       <div class="code-box">
         <div class="box-title"><i class="fas fa-code"></i> C Code: Pre-order</div>
         <pre><code>void preorder(struct TreeNode* node) {
@@ -726,6 +736,16 @@ Result: 1 2 4 5 3 6 7</pre>
 4. inorder(node->right)</pre>
       </div>
 
+      <div class="algo-box">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): In-order Traversal</div>
+        <ol style="margin:0.4rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Stop at an empty branch:</strong> If the current node does not exist, return immediately.</li>
+          <li><strong>Traverse the left subtree first:</strong> Repeat this exact in-order process starting from the node's left child.</li>
+          <li><strong>Visit the current node:</strong> Record or print the value stored at the current node.</li>
+          <li><strong>Traverse the right subtree:</strong> Repeat this exact in-order process starting from the node's right child.</li>
+        </ol>
+      </div>
+
       <div class="code-box">
         <div class="box-title"><i class="fas fa-code"></i> C Code: In-order</div>
         <pre><code>void inorder(struct TreeNode* node) {
@@ -772,6 +792,16 @@ Result: 4 2 5 1 6 3 7</pre>
 2. postorder(node->left)
 3. postorder(node->right)
 4. Visit (print) node</pre>
+      </div>
+
+      <div class="algo-box">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Post-order Traversal</div>
+        <ol style="margin:0.4rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Stop at an empty branch:</strong> If the current node does not exist, return immediately.</li>
+          <li><strong>Traverse the left subtree first:</strong> Repeat this exact post-order process starting from the node's left child.</li>
+          <li><strong>Traverse the right subtree next:</strong> Repeat this exact post-order process starting from the node's right child.</li>
+          <li><strong>Visit the current node last:</strong> After both subtrees have finished, record or print the value stored at the current node.</li>
+        </ol>
       </div>
 
       <div class="code-box">
@@ -1144,6 +1174,15 @@ One child:        splice the child into the deleted node's place.
 Two children:     copy the in-order successor (smallest key in
                   the right subtree), then delete that successor,
                   which has at most one (right) child.</pre></div>
+      <div class="algo-box">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): BST Deletion</div>
+        <ol style="margin:0.4rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Locate the node to delete:</strong> Start at the root and walk left for smaller keys or right for larger keys until you find the target node (if you reach an empty link, the key is absent, so stop).</li>
+          <li><strong>Case 1 — No children (leaf node):</strong> Disconnect the node from its parent (replace the parent's link with empty) and free the node.</li>
+          <li><strong>Case 2 — Exactly one child:</strong> Connect the node's parent directly to that single child, bypassing the deleted node, and free the deleted node.</li>
+          <li><strong>Case 3 — Two children:</strong> Find the smallest key in the node's right subtree (its in-order successor), copy that key into the node being deleted, and then delete the original successor node using Case 1 or Case 2 (it never has a left child).</li>
+        </ol>
+      </div>
 
       <h3 id="avl-trees-balance-factor-and-rotations"><i class="fas fa-angle-right"></i> AVL Trees: Balance Factor, LL/RR/LR/RL Rotations and Insertion</h3>
       <div class="concept-box">
@@ -1495,6 +1534,19 @@ void printGraph(struct Graph* graph) {
 5. End</pre>
       </div>
 
+      <div class="algo-box">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Breadth-First Search (BFS)</div>
+        <p><strong>Input:</strong> A graph and a starting vertex. <strong>Output:</strong> Every vertex reachable from the start, visited level by level.</p>
+        <ol style="margin:0.4rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Mark all vertices unvisited:</strong> Prepare a record keeping track of which vertices have already been seen, and mark every vertex as not visited yet.</li>
+          <li><strong>Prepare a waiting queue:</strong> Create an empty first-in, first-out queue.</li>
+          <li><strong>Begin at the starting vertex:</strong> Mark the starting vertex as visited and add it to the back of the queue.</li>
+          <li><strong>Process the front vertex repeatedly:</strong> While the queue is not empty, remove the vertex at the front and print (or record) it.</li>
+          <li><strong>Enqueue unvisited neighbours:</strong> Look at every direct neighbour of that removed vertex. Whenever a neighbour has not been visited yet, immediately mark it as visited (so it is never queued twice) and place it at the back of the queue.</li>
+          <li><strong>Finish:</strong> Stop when the queue becomes empty.</li>
+        </ol>
+      </div>
+
       <div class="code-box">
         <div class="box-title"><i class="fas fa-code"></i> BFS in C (Adjacency Matrix)</div>
         <pre><code>#include &lt;stdio.h&gt;
@@ -1600,6 +1652,18 @@ int main() {
 Main:
 1. Create visited[] array, all false
 2. Call DFS(graph, start, visited)</pre>
+      </div>
+
+      <div class="algo-box">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Depth-First Search (DFS)</div>
+        <p><strong>Input:</strong> A graph and a starting vertex. <strong>Output:</strong> Every vertex reachable from the start, exploring each branch as deep as possible before backtracking.</p>
+        <ol style="margin:0.4rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Mark all vertices unvisited:</strong> Prepare a record showing every vertex as not yet visited, then begin the search at the starting vertex.</li>
+          <li><strong>Visit the current vertex:</strong> Immediately mark the current vertex as visited and print (or record) it.</li>
+          <li><strong>Go deeper through each unvisited neighbour:</strong> Check the direct neighbours of the current vertex one by one. Whenever you find a neighbour that has not been visited yet, immediately pause here and repeat steps 2 and 3 starting from that neighbour.</li>
+          <li><strong>Backtrack when stuck:</strong> When all neighbours of the current vertex have already been visited, return to the previous vertex and continue checking its remaining neighbours.</li>
+          <li><strong>Finish:</strong> Stop once the starting vertex has no unvisited neighbours left to explore.</li>
+        </ol>
       </div>
 
       <div class="code-box">
