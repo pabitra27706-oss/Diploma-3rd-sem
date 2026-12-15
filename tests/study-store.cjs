@@ -220,3 +220,120 @@ console.log('PASS streak boundaries/reset, daily goal arithmetic, deterministic 
   assert.throws(() => B.read(), /cannot be read/);
 }
 console.log('PASS foreign/unreadable study state is reported without deleting it');
+
+/* ── 7. Practice activity days + home stat cards (streak, practiced, quizzes) ─ */
+{
+  function makeLegacyMap(entries = {}) {
+    const map = new Map(Object.entries(entries));
+    return {
+      get length() { return map.size; },
+      key: i => [...map.keys()][i] ?? null,
+      getItem: k => (map.has(k) ? map.get(k) : null),
+      setItem: (k, v) => { map.set(k, String(v)); },
+      removeItem: k => { map.delete(k); },
+      _map: map
+    };
+  }
+  const at = Date.now();
+  const isoDay = offset => {
+    const d = new Date(at);
+    d.setDate(d.getDate() - offset);
+    return d.toISOString();
+  };
+  const localDay = offset => {
+    const d = new Date(at);
+    d.setDate(d.getDate() - offset);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+
+  // Practice days: dedicated list + legacy session fallback + no Next-only bump + ignores corrupt/empty.
+  const legacy = makeLegacyMap({
+    'practice-activity-days': JSON.stringify([localDay(0), localDay(1), 'bad-date', localDay(1)]),
+    'practice-session-legacy': JSON.stringify({ completed: ['Q1', 'Q2'], lastVisited: isoDay(2) }),
+    'practice-session-next-only': JSON.stringify({ completed: ['Q2', 'Q3'], lastCompletedAt: isoDay(5), lastVisited: isoDay(0) }),
+    'practice-session-empty': JSON.stringify({ completed: [], lastVisited: isoDay(0) }),
+    'practice-session-corrupt': '{oops'
+  });
+  const ctx = { StudyStorage: { legacy }, console, Date };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync('assets/js/study-store.js', 'utf8'), ctx);
+  assert.deepEqual([...ctx.StudyStore.practiceDays()], [localDay(5), localDay(2), localDay(1), localDay(0)]);
+  assert.equal(ctx.StudyStore.streak(ctx.StudyStore.read(), [], at, ctx.StudyStore.practiceDays()).days, 3,
+    'practice days contribute consecutively (0,1,2) while gap before day 5 breaks the streak');
+  const st = ctx.StudyStore.read();
+  st.streakStart = localDay(1);
+  ctx.StudyStore.write(st);
+  assert.equal(ctx.StudyStore.streak(ctx.StudyStore.read(), [], at, ctx.StudyStore.practiceDays()).days, 2,
+    'streakStart still truncates older practice days');
+
+  // Verify app.js wires #streakValue, #practiceValue, and #quizValue to live stores (not dead keys).
+  const elements = {};
+  const makeEl = id => (elements[id] = {
+    id, textContent: '', innerHTML: '', attrs: {}, classes: new Set(),
+    classList: {
+      toggle(cls, force) { if (force) elements[id].classes.add(cls); else elements[id].classes.delete(cls); },
+      add(cls) { elements[id].classes.add(cls); },
+      remove(cls) { elements[id].classes.delete(cls); }
+    },
+    setAttribute(k, v) { this.attrs[k] = v; },
+    getAttribute(k) { return this.attrs[k]; },
+    querySelector() { return null; },
+    closest() { return this._card || null; }
+  });
+  const streakCard = makeEl('streakCard');
+  const streakValue = makeEl('streakValue');
+  const practiceCard = makeEl('practiceCard');
+  const practiceValue = makeEl('practiceValue');
+  practiceValue._card = practiceCard;
+  const quizCard = makeEl('quizCard');
+  const quizValue = makeEl('quizValue');
+  quizValue._card = quizCard;
+
+  const appLegacy = makeLegacyMap({
+    'diploma-3rd-sem-practice-progress': JSON.stringify({ a: { completed: true } }),
+    'diploma-3rd-sem-quiz-scores': JSON.stringify([1, 2, 3, 4, 5]),
+    'practice-activity-days': JSON.stringify([localDay(0)]),
+    'practice-session-one': JSON.stringify({ completed: ['CST201-P1-Q1', 'CST201-P1-Q2'], lastCompletedAt: isoDay(0) }),
+    'practice-session-two': JSON.stringify({ completed: ['CST201-P1-Q2', 'CST203-P1-Q1'], lastCompletedAt: isoDay(0) }),
+    'quiz-history': JSON.stringify([
+      { historyId: 'h1', outcome: 'scored', completedAt: at, questions: [{ id: 'q1', type: 'mcq' }], answers: { q1: 'A' } },
+      { historyId: 'h2', outcome: 'not scored', completedAt: at, questions: [{ id: 'q2', type: 'short' }], answers: { q2: 'hi' } },
+      { historyId: 'h3', outcome: 'abandoned', completedAt: at, questions: [{ id: 'q3', type: 'mcq' }], answers: {} }
+    ])
+  });
+  const appCtx = {
+    console, Date, Math, JSON, Set, Object, Array, Number, String, RegExp, Error,
+    setTimeout: () => 0, clearTimeout: () => {},
+    navigator: { userAgent: '' },
+    matchMedia: () => ({ matches: false }),
+    StudyStorage: { legacy: appLegacy, prefs: () => ({}), examDay: () => NaN },
+    document: {
+      hidden: false,
+      getElementById: id => elements[id] || null,
+      addEventListener: () => {},
+      createElement: () => ({ appendChild() {}, textContent: '', innerHTML: '' }),
+      createTextNode: s => s
+    },
+    window: { addEventListener: () => {} }
+  };
+  appCtx.globalThis = appCtx;
+  vm.createContext(appCtx);
+  vm.runInContext(fs.readFileSync('assets/js/study-store.js', 'utf8'), appCtx);
+  vm.runInContext(fs.readFileSync('quiz/js/attempt-store.js', 'utf8'), appCtx);
+  vm.runInContext(fs.readFileSync('assets/js/app.js', 'utf8'), appCtx);
+  appCtx.renderStatsBar();
+  assert.equal(streakValue.textContent, 1, 'practice/quiz today starts a 1-day streak');
+  assert.equal(practiceValue.textContent, 3, 'unique practiced questions across saved sessions (dead key ignored)');
+  assert.equal(quizValue.textContent, 2, 'submitted scored + non-scored quizzes only (abandoned + dead key ignored)');
+
+  // Corrupt quiz-history degrades gracefully to '—' without blocking practiced count.
+  appLegacy.setItem('quiz-history', '{broken');
+  const origWarn = console.warn;
+  console.warn = () => {};
+  try { appCtx.renderStatsBar(); } finally { console.warn = origWarn; }
+  assert.equal(streakValue.textContent, '—');
+  assert.equal(practiceValue.textContent, 3);
+  assert.equal(quizValue.textContent, '—');
+}
+console.log('PASS practice activity days and live home stat cards (streak, practiced, quizzes)');
