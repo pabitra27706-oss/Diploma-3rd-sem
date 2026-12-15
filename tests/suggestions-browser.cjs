@@ -240,7 +240,7 @@ async function checkGuideMatrix(browser) {
             // sample has two links, pick the intended prompt, not any match.
             const scope = subject.bankPattern ? unit.locator('.suggestions-pattern').filter({ hasText: subject.bankPattern }) : unit;
             const source = subject.bankSource ? scope.locator(`a[href$="q=${subject.bankSource}"]`) : scope.locator('.suggestions-question').last();
-            if (subject.slug === 'algorithms') assert.equal(await unit.getByRole('link', { name: 'Jan 2024 · Q6' }).count(), 1);
+            if (subject.slug === 'algorithms') assert.equal(await unit.getByRole('link', { name: '2024 Jan · Q6' }).count(), 1);
             await followSource(source, page, subject.bankSource);
           } else {
             const start = page.locator('.suggestions-step--first');

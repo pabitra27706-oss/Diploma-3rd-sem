@@ -171,11 +171,35 @@ def notes_url(code, unit=None):
     return '../../' + notes_path(code, unit).as_posix()
 
 
-def guide_header(kind, code, name, subject, pdf_file):
+def archive_summary(archive):
+    sessions = {(entry['year'], entry['monthNumber']) for _, entry, _ in archive.values()}
+    years = [year for year, _ in sessions]
+    multi_years = {year for year in years if years.count(year) > 1}
+    return min(years), max(years), len(sessions), multi_years
+
+
+def guide_header(kind, code, name, subject, pdf_file, summary=None):
     is_bank = kind == 'important-questions'
     other = 'easy-read' if is_bank else 'important-questions'
     title = f'{name}: {GUIDES[kind]}'
-    subtitle = 'Syllabus-ordered practice from the archive.' if is_bank else 'Start with the quickest useful practice.'
+    if is_bank:
+        min_year, max_year, paper_count, _ = summary
+        subtitle = f'{code} · {subject["title"]} — Unit-wise Questions & Quick Reference'
+        return f'''    <nav class="suggestions-breadcrumb" aria-label="Suggestions navigation">
+        <a href="../index.html">{icon('arrow-left')} All subjects</a>
+        <a href="{other}.html">{e(GUIDES[other])} {icon('arrow-right')}</a>
+    </nav>
+    <header class="suggestions-guide-heading suggestions-workbook-header">
+        <h1>{e(title)}</h1>
+        <p class="suggestions-guide-subtitle">{e(subtitle)}</p>
+        <div class="suggestions-guide-meta" role="list" aria-label="Guide details">
+            <a class="suggestions-meta-pill" role="listitem" href="../../docs/syllabus/{e(pdf_file)}#page={subject['page']}">{icon('file-text')} <span>Syllabus: WBSCTE 2022</span></a>
+            <span class="suggestions-meta-pill" role="listitem">{icon('calendar')} <span>Papers: {min_year}–{max_year} ({paper_count})</span></span>
+            <a class="suggestions-meta-pill" role="listitem" href="{notes_url(code)}">{icon('book')} <span>Subject notes</span></a>
+            <span class="suggestions-meta-pill suggestions-meta-pill--rating" role="listitem"><span class="suggestions-stars" aria-hidden="true">★</span> <span>{MAX_STARS} = Most Repeated</span></span>
+        </div>
+    </header>'''
+    subtitle = 'Start with the quickest useful practice.'
     return f'''    <nav class="suggestions-breadcrumb" aria-label="Suggestions navigation">
         <a href="../index.html">{icon('arrow-left')} All subjects</a>
         <a href="{other}.html">{e(GUIDES[other])} {icon('arrow-right')}</a>
@@ -229,7 +253,7 @@ def unit_patterns(picks, archive, context):
     return sorted(patterns, key=lambda pattern: -len(pattern[1]))
 
 
-def source(item, *, compact=False):
+def source(item, *, compact=False, multi_session_years=()):
     paper_id, entry, question = item
     href = '../../pyq/answers.html?' + urlencode({'paper': paper_id, 'q': question['id']})
     printed = text(question['sourceNumber'], question['id'])
@@ -238,47 +262,50 @@ def source(item, *, compact=False):
     session = entry['examSession']
     number_class = ''
     if compact:
-        session = f'{session.split()[0][:3]} {year}'
+        session = f'{year} {session.split()[0][:3]}' if year in multi_session_years else str(year)
         number_class = ' class="suggestions-workbook-source"'
     label = f'<time datetime="{year:04d}-{month:02d}">{e(session)}</time> <span{number_class}>· {e(number)}</span>'
     return e(href), label
 
 
-def pattern_row(unit, position, prompt, refs):
+def pattern_row(unit, position, prompt, refs, multi_session_years=()):
     count = len(refs)
     stars = min(count, MAX_STARS)
-    symbols = '★' * stars + '☆' * (MAX_STARS - stars)
+    filled = '★' * stars
+    empty = '☆' * (MAX_STARS - stars)
+    empty_markup = f'<span class="suggestions-stars-empty" aria-hidden="true">{empty}</span>' if empty else ''
     label = f'{count} cited sessions' if count > 1 else '1 cited session · no repeat cited'
     heading = f'unit-{unit}-pattern-{position}'
     links = []
     link_indent = '    ' * 8
     for item in refs:
-        href, date = source(item, compact=True)
+        href, date = source(item, compact=True, multi_session_years=multi_session_years)
         links.append(f'{link_indent}<li><a class="suggestions-question" href="{href}" aria-describedby="{heading}">{date}</a></li>')
     link_list = '\n'.join(links)
     rating = f'''<p class="suggestions-rating">
-    <span class="suggestions-stars" role="img" aria-label="{stars} out of {MAX_STARS} stars">{symbols}</span>
-    <span>{label}</span>
+    <span class="suggestions-stars" role="img" aria-label="{stars} out of {MAX_STARS} stars"><span aria-hidden="true">{filled}</span>{empty_markup}</span>
+    <span class="suggestions-sr-only">{label}</span>
 </p>'''
     return f'''                <li class="suggestions-pattern" data-session-count="{count}">
-                    <span class="suggestions-workbook-number" aria-hidden="true">{position}</span>
-                    <div class="suggestions-workbook-question">
-                        <h3 id="{heading}">{e(prompt)}</h3>
-                        <div class="suggestions-workbook-evidence">
-                            <ul class="suggestions-appearances" role="list" aria-label="Cited appearances">
+                    <h3 id="{heading}" class="suggestions-q-text"><span class="suggestions-workbook-number" aria-hidden="true">{position}</span>{e(prompt)}</h3>
+                    <div class="suggestions-workbook-evidence">
+                        <ul class="suggestions-appearances" role="list" aria-label="Cited appearances">
 {link_list}
-                            </ul>
-{indent(rating, ' ' * 28)}
-                        </div>
+                        </ul>
+{indent(rating, ' ' * 24)}
                     </div>
                 </li>'''
 
 
 def bank_end(code):
     return f'''    <section class="suggestions-bank-end" aria-labelledby="how-to-practise">
-        <h2 id="how-to-practise">How to practise from the papers</h2>
-        <p>Try two dated versions without notes. Compare what each one asks you to show, then check the wording and fill in any missing steps. Linked model answers are not official keys.</p>
-        <p class="suggestions-end"><a href="../../pyq/index.html?subject={code}">Browse all archived papers for this subject</a></p>
+        <h2 id="how-to-practise">{icon('lightbulb')} How to practise from these papers</h2>
+        <ul class="suggestions-bank-tips" role="list">
+            <li>One star is shown per distinct cited exam session (up to {MAX_STARS}). Stars do not predict future exams — revise every syllabus unit.</li>
+            <li>Year pills link directly to related questions or subparts in the archive, not necessarily exact repeats.</li>
+            <li>Try answering two dated versions without notes before checking linked model answers (not official council keys).</li>
+        </ul>
+        <p class="suggestions-end"><a href="../../pyq/index.html?subject={code}">Browse all archived papers for this subject {icon('arrow-right')}</a></p>
     </section>'''
 
 
@@ -291,35 +318,37 @@ def reference_cards(cards, context):
         rule = text(card['rule'], f'{context} reference rule')
         example = text(card['example'], f'{context} worked example')
         rendered.append(f'''                <li class="suggestions-workbook-fact">
-                    <p><strong>{e(title)}</strong></p>
-                    <p>{e(rule)}</p>
+                    <p class="suggestions-workbook-fact-name"><strong>{e(title)}</strong></p>
+                    <p class="suggestions-workbook-formula">{e(rule)}</p>
                     <p class="suggestions-workbook-example">{e(example)}</p>
                 </li>''')
     return '\n'.join(rendered)
 
 
-def workbook_body(code, units, curated, patterns):
+def workbook_body(code, units, curated, patterns, multi_session_years=()):
     jumps, groups = [], []
     for unit, title in units.items():
         item = curated[str(unit)]
         short = text(item['shortTitle'], f'{code} Unit {unit} short title')
-        rows = '\n'.join(pattern_row(unit, i, *row) for i, row in enumerate(patterns[unit], 1))
+        rows = '\n'.join(pattern_row(unit, i, *row, multi_session_years=multi_session_years)
+                         for i, row in enumerate(patterns[unit], 1))
         refs = reference_cards(item['quickReference'], f'{code} Unit {unit}')
         jumps.append(f'            <a href="#unit-{unit}"><span>Unit {unit}</span> {e(short)}</a>')
         groups.append(f'''    <section class="suggestions-bank-unit" aria-labelledby="unit-{unit}">
         <div class="suggestions-panel-heading">
+            <span class="suggestions-unit-num" aria-hidden="true">{unit}</span>
             <h2 id="unit-{unit}" tabindex="-1">Unit {unit} · {e(title)}</h2>
             <a href="{notes_url(code, unit)}" aria-describedby="unit-{unit}">Unit notes</a>
         </div>
         <div class="suggestions-bank-grid">
             <div class="suggestions-workbook-prompts">
-                <p class="suggestions-workbook-label">Questions to practise</p>
+                <p class="suggestions-workbook-label">{icon('file-text')} <span>Important Questions</span></p>
                 <ol class="suggestions-patterns" role="list">
 {indent(rows, '    ')}
                 </ol>
             </div>
             <aside class="suggestions-workbook-reference" aria-label="Unit {unit} quick reference">
-                <p class="suggestions-workbook-label">Quick reference</p>
+                <p class="suggestions-workbook-label">{icon('book')} <span>Key Formulas &amp; Rules</span></p>
                 <ul class="suggestions-workbook-facts" role="list">
 {refs}
                 </ul>
@@ -331,9 +360,6 @@ def workbook_body(code, units, curated, patterns):
     return f'''    <nav class="suggestions-jump suggestions-workbook-jump" aria-label="Jump to a syllabus unit">
 {jump_links}
     </nav>
-    <p class="suggestions-scope suggestions-workbook-legend"><span class="suggestions-stars" aria-hidden="true">★</span>
-        <span><strong>One star per cited session, up to {MAX_STARS}.</strong> Dates link to related questions or subparts, not necessarily exact repeats. Stars do not predict the exam.</span>
-    </p>
 {question_groups}
 {bank_end(code)}'''
 
@@ -514,11 +540,12 @@ def build(root=ROOT):
         if set(guide['units']) != {str(u) for u in units} or sorted(order) != sorted(units):
             raise ValueError(f'{code}: the selected units and study order must cover the syllabus once each')
         archive = archived_questions(root, code)
+        summary = archive_summary(archive)
         patterns = {unit: unit_patterns(guide['units'][str(unit)]['patterns'], archive, f'{code} Unit {unit}')
                     for unit in units}
         pages = {
             'important-questions': (
-                workbook_body(code, units, guide['units'], patterns),
+                workbook_body(code, units, guide['units'], patterns, multi_session_years=summary[3]),
                 f'Practise {name} question patterns by syllabus unit, with star ratings and links to dated past papers.',
             ),
             'easy-read': (
@@ -528,7 +555,7 @@ def build(root=ROOT):
         }
         for kind, (body, desc) in pages.items():
             path = Path(f'suggestions/{slug}/{kind}.html')
-            header = guide_header(kind, code, name, subject, syllabus['source']['file'])
+            header = guide_header(kind, code, name, subject, syllabus['source']['file'], summary=summary)
             output[path] = page(path, version, f'{name}: {GUIDES[kind]}', desc, f'{header}\n{body}')
     return output
 
