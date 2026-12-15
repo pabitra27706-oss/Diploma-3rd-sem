@@ -278,9 +278,13 @@ def pattern_row(unit, position, prompt, refs, multi_session_years=()):
     heading = f'unit-{unit}-pattern-{position}'
     links = []
     link_indent = '    ' * 8
+    arrow = '<svg class="icon suggestions-pill-arrow" aria-hidden="true"><use href="../../assets/icons/sprite.svg#arrow-right"></use></svg>'
     for item in refs:
         href, date = source(item, compact=True, multi_session_years=multi_session_years)
-        links.append(f'{link_indent}<li><a class="suggestions-question" href="{href}" aria-describedby="{heading}">{date}</a></li>')
+        printed = text(item[2]['sourceNumber'], item[2]['id'])
+        number = f'Q{printed}' if printed[0].isdecimal() else printed
+        tip = e(f'Open {item[1]["examSession"]} · {number} question and answer')
+        links.append(f'{link_indent}<li><a class="suggestions-question" href="{href}" title="{tip}" aria-describedby="{heading}">{date}{arrow}</a></li>')
     link_list = '\n'.join(links)
     rating = f'''<p class="suggestions-rating">
     <span class="suggestions-stars" role="img" aria-label="{stars} out of {MAX_STARS} stars"><span aria-hidden="true">{filled}</span>{empty_markup}</span>
@@ -343,6 +347,7 @@ def workbook_body(code, units, curated, patterns, multi_session_years=()):
         <div class="suggestions-bank-grid">
             <div class="suggestions-workbook-prompts">
                 <p class="suggestions-workbook-label">{icon('file-text')} <span>Important Questions</span></p>
+                <p class="suggestions-workbook-hint">Tap any year pill to open that paper’s question &amp; answer directly.</p>
                 <ol class="suggestions-patterns" role="list">
 {indent(rows, '    ')}
                 </ol>

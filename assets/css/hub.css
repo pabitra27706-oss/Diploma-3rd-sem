@@ -3633,6 +3633,11 @@ fill:currentColor
   text-transform:uppercase;
 }
 .suggestions-workbook-label .icon{width:.92rem;height:.92rem;flex:none;fill:none}
+.suggestions-workbook-hint{
+  margin:-.4rem 0 .75rem;
+  font-size:.78rem;
+  color:var(--text-secondary);
+}
 .suggestions-pattern{
   padding-block:.78rem;
 }
@@ -3661,16 +3666,17 @@ fill:currentColor
   gap:.35rem .55rem;
   margin-top:.45rem;
 }
-.suggestions-appearances{display:flex;flex-wrap:wrap;gap:.3rem}
+.suggestions-appearances{display:flex;flex-wrap:wrap;gap:.32rem}
 .suggestions-question{
   position:relative;
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  min-height:1.55rem;
-  min-width:1.55rem;
-  padding:.14rem .58rem;
-  border:1px solid transparent;
+  gap:.22rem;
+  min-height:1.65rem;
+  min-width:1.65rem;
+  padding:.18rem .56rem;
+  border:1px solid color-mix(in srgb,var(--suggestions-pill-ink) 28%,transparent);
   border-radius:var(--hub-radius-pill);
   background:var(--suggestions-pill-bg);
   color:var(--suggestions-pill-ink);
@@ -3679,11 +3685,12 @@ fill:currentColor
   line-height:1.2;
   text-decoration:none;
   white-space:nowrap;
-  transition:background .15s var(--hub-ease),color .15s var(--hub-ease);
+  cursor:pointer;
+  transition:background .15s var(--hub-ease),color .15s var(--hub-ease),border-color .15s var(--hub-ease);
 }
 [data-page="suggestions"] .suggestions-workbook .suggestions-question{
   color:var(--suggestions-pill-ink);
-  border-color:transparent;
+  border-color:color-mix(in srgb,var(--suggestions-pill-ink) 28%,transparent);
 }
 [data-contrast="high"] [data-page="suggestions"] .suggestions-workbook .suggestions-question{
   border-color:var(--border);
@@ -3693,16 +3700,24 @@ fill:currentColor
   color:var(--suggestions-pill-hover-ink);
   border-color:transparent;
 }
-.suggestions-question time{font-weight:700;text-decoration:none;color:inherit}
+.suggestions-question time{
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:.16em;
+  text-decoration-thickness:1px;
+  color:inherit;
+}
 .suggestions-question span{color:inherit}
-/* Keep the source's printed number in the link name, even in a compact year pill. */
+/* Show the printed question number inline so each year pill clearly identifies its target question. */
 .suggestions-workbook-source{
-  position:absolute;
-  inline-size:1px;
-  block-size:1px;
-  overflow:hidden;
-  clip-path:inset(50%);
-  white-space:nowrap;
+  font-weight:500;
+  color:inherit;
+}
+.suggestions-pill-arrow{
+  width:.72rem;
+  height:.72rem;
+  flex:none;
+  fill:none;
 }
 .suggestions-rating{
   display:inline-flex;
@@ -3947,6 +3962,7 @@ fill:currentColor
   .suggestions-panel-heading,.suggestions-step-heading{break-after:avoid}
   .suggestions-question,.suggestions-reading-links a{min-height:0}
   .suggestions-workbook-source{position:static;inline-size:auto;block-size:auto;clip-path:none}
+  .suggestions-pill-arrow,.suggestions-workbook-hint{display:none!important}
   .suggestions-bank-unit,.suggestions-workbook-header,.suggestions-bank-end{box-shadow:none}
   .suggestions-panel-heading,.suggestions-unit-num,.suggestions-workbook-number,.suggestions-priority-rank>span,.suggestions-question{
     color:var(--c-black)!important;background:var(--c-white)!important;border-color:var(--hub-print-line)!important;
