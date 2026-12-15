@@ -43,11 +43,26 @@ def label(code, title):
     return f'{title} ({short})' if short and short.lower() not in title.lower() else title
 
 
+def wrap_tables(html: str) -> str:
+    """Place each coverage table in a scrollable container so cells never shred on narrow screens."""
+    def repl(match):
+        table = match.group(1)
+        cap = re.search(r'<caption>(.*?)</caption>', table, re.S)
+        label = re.sub(r'<[^>]+>', '', cap.group(1)).strip() if cap else 'Data table'
+        return (
+            '<p class="table-scroll-hint" aria-hidden="true">Swipe sideways to view all columns →</p>'
+            f'<div class="table-scroll" role="region" aria-label="{label}" tabindex="0">{table}</div>'
+        )
+    return re.sub(r'(<table>.*?</table>)', repl, html, flags=re.S)
+
+
 def page(title, body, prefix=''):
     is_coverage = title == 'Syllabus coverage and verification' and not prefix
     body_class = ' class="utility-body"' if is_coverage else ''
     main_class = 'discovery utility-page utility-coverage' if is_coverage else 'discovery'
     heading_icon = '<svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons/sprite.svg#target"></use></svg>' if is_coverage else ''
+    if is_coverage:
+        body = wrap_tables(body)
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} — Study Hub</title><link rel="stylesheet" href="{prefix}assets/css/variables.css"><link rel="stylesheet" href="{prefix}assets/css/discovery.css"><script defer src="{prefix}assets/js/pwa.js"></script><link rel="stylesheet" href="{prefix}assets/css/base.css"></head><body{body_class}><a class="skip-study-content" href="#study-main-content">Skip to study content</a><main class="{main_class}" id="study-main-content"><nav><a href="{prefix}index.html">Study Hub</a><a href="{prefix}search.html">Search</a><a href="{prefix}coverage.html">Coverage</a><a href="{prefix}exam-pattern.html">Exam pattern</a><a href="{prefix}courses.html">Practical courses</a></nav><h1>{heading_icon}{e(title)}</h1>{body}<p><button type="button" class="print-page-btn" onclick="window.print()">Print this page</button></p></main></body></html>\n'''
 
 

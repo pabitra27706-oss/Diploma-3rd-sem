@@ -22,6 +22,7 @@
 (() => {
   'use strict';
   const KEY = 'd3s:study:v1';
+  const PRACTICE_DAYS_KEY = 'practice-activity-days';
   const SCHEMA_VERSION = 1;
   const DAY = 86400000;
   const INTERVALS = [1, 3, 7, 16, 35];
@@ -191,20 +192,56 @@
     return groups;
   }
 
-  // Local activity days = recorded card reviews + non-abandoned practice
-  // attempts. The streak never counts a day with no recorded local activity,
-  // never looks before an explicit reset point, and never exceeds 3,660 days.
-  function activityDays(state, history = []) {
+  const validDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+  // Read recorded practice completion days from the dedicated day list plus any
+  // saved practice session that holds completed questions (legacy saves without
+  // lastCompletedAt fall back to lastVisited so prior work counts immediately).
+  function practiceDays() {
+    const store = StudyStorage?.legacy;
+    if (!store || typeof store.getItem !== 'function') return [];
+    const days = new Set();
+    const rawDays = store.getItem(PRACTICE_DAYS_KEY);
+    if (rawDays) {
+      try {
+        const list = JSON.parse(rawDays);
+        if (Array.isArray(list)) for (const value of list) if (validDay(value)) days.add(value);
+      } catch {}
+    }
+    if (typeof store.length === 'number' && typeof store.key === 'function') {
+      for (let i = 0; i < store.length; i++) {
+        const key = store.key(i);
+        if (typeof key !== 'string' || !key.startsWith('practice-session-')) continue;
+        const raw = store.getItem(key);
+        if (!raw) continue;
+        try {
+          const sess = JSON.parse(raw);
+          if (!sess || !Array.isArray(sess.completed) || !sess.completed.length) continue;
+          const stamp = sess.lastCompletedAt !== undefined ? sess.lastCompletedAt : sess.lastVisited;
+          const ms = typeof stamp === 'number' ? stamp : Date.parse(stamp);
+          if (Number.isFinite(ms)) days.add(day(ms));
+        } catch {}
+      }
+    }
+    return [...days].sort();
+  }
+
+  // Local activity days = recorded card reviews + non-abandoned quiz attempts
+  // + any extra local YYYY-MM-DD days (e.g. practice completions). The streak
+  // never counts a day with no recorded local activity, never looks before an
+  // explicit reset point, and never exceeds 3,660 days.
+  function activityDays(state, history = [], extraDays = []) {
     const days = new Set(state.events.map(event => event.day));
     for (const entry of history) {
       if (entry.outcome === 'abandoned' || !Number.isFinite(entry.completedAt)) continue;
       days.add(day(entry.completedAt));
     }
+    for (const value of extraDays) if (validDay(value)) days.add(value);
     return days;
   }
 
-  function streak(state, history = [], now = Date.now()) {
-    const days = activityDays(state, history);
+  function streak(state, history = [], now = Date.now(), extraDays = []) {
+    const days = activityDays(state, history, extraDays);
     const start = new Date(now);
     start.setHours(12, 0, 0, 0);
     let count = 0;
@@ -251,9 +288,9 @@
   }
 
   globalThis.StudyStore = {
-    KEY, SCHEMA_VERSION, DAY, INTERVALS, RATINGS, MIN_SAMPLE,
+    KEY, PRACTICE_DAYS_KEY, SCHEMA_VERSION, DAY, INTERVALS, RATINGS, MIN_SAMPLE,
     day, dayStart, next, read, write, rate, plan, queue,
-    weak, trends, streak, activityDays, goalProgress, resetStreak, questionOfDay,
+    weak, trends, streak, activityDays, practiceDays, goalProgress, resetStreak, questionOfDay,
     areaKey, isGenericTopic, topicLabel
   };
 })();

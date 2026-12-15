@@ -254,7 +254,12 @@
       const attempts = attemptHistory();
       const plan = StudyStore.plan(cards, Date.now(), current);
       const goal = StudyStore.goalProgress(current, attempts, Date.now());
-      const streak = StudyStore.streak(current, attempts, Date.now());
+      const streak = StudyStore.streak(
+        current,
+        attempts,
+        Date.now(),
+        typeof StudyStore.practiceDays === 'function' ? StudyStore.practiceDays() : []
+      );
       const rows = mistakeItems();
       const { areas, ready } = weakestRows();
 

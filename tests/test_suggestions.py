@@ -84,10 +84,15 @@ class SuggestionsTests(unittest.TestCase):
         cites = [urlsplit(url) for url in page.links() if url.startswith('../../pyq/answers.html?')]
         self.assertEqual(len(cites), len(expected))
         self.assertEqual(len(page.times), len(expected))
+        session_years = [date[:4] for _, date, _, _ in {v[0]: v for v in archived.values()}.values()]
+        multi_years = {year for year in session_years if session_years.count(year) > 1}
         for citation, shown_time, question_id in zip(cites, page.times, expected):
             paper_id, date, session, _ = archived[question_id]
             self.assertEqual(parse_qs(citation.query), {'paper': [paper_id], 'q': [question_id]})
-            shown_session = f'{session[:3]} {date[:4]}' if compact else session
+            if compact:
+                shown_session = f'{date[:4]} {session[:3]}' if date[:4] in multi_years else date[:4]
+            else:
+                shown_session = session
             self.assertEqual(shown_time, (date, shown_session))
 
     @staticmethod

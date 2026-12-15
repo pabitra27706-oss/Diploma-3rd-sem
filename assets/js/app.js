@@ -796,9 +796,7 @@ var Storage = {
     firstLaunch:      'diploma-3rd-sem-first-launch',
     studentName:      'diploma-3rd-sem-student-name',
     lastVisited:      'diploma-3rd-sem-last-visited',
-    bookmarks:        'diploma-3rd-sem-bookmarks',
-    practiceProgress: 'diploma-3rd-sem-practice-progress',
-    quizScores:       'diploma-3rd-sem-quiz-scores'
+    bookmarks:        'diploma-3rd-sem-bookmarks'
   },
 
   get: function(key) {
@@ -907,9 +905,37 @@ var Toast = {
 
 var Streak = {
   getCount: function() {
-    return StudyStore.streak(StudyStore.read(), QuizAttempts.history()).days;
+    var extra = typeof StudyStore.practiceDays === 'function' ? StudyStore.practiceDays() : [];
+    return StudyStore.streak(StudyStore.read(), QuizAttempts.history(), Date.now(), extra).days;
   }
 };
+
+function readPracticeCount() {
+  var store = StudyStorage.legacy;
+  if (!store || typeof store.length !== 'number' || typeof store.key !== 'function') return 0;
+  var done = new Set();
+  for (var i = 0; i < store.length; i++) {
+    var key = store.key(i);
+    if (typeof key !== 'string' || !key.startsWith('practice-session-')) continue;
+    var raw = store.getItem(key);
+    if (!raw) continue;
+    try {
+      var sess = JSON.parse(raw);
+      if (sess && Array.isArray(sess.completed)) {
+        sess.completed.forEach(function(id) {
+          if (typeof id === 'string' && id.trim()) done.add(id.trim());
+        });
+      }
+    } catch (_) {}
+  }
+  return done.size;
+}
+
+function readQuizCount() {
+  return QuizAttempts.history().filter(function(entry) {
+    return entry && entry.outcome !== 'abandoned';
+  }).length;
+}
 
 // ================================
 // Next unchecked theory day, regardless of time since the first visit
@@ -1014,8 +1040,19 @@ function initApp() {
   RoadmapProgress.onChange(refreshRoadmap);
   document.addEventListener('visibilitychange', refreshHomeClock);
   window.addEventListener('storage', function(event) {
-    if (event.key === 'd3s:prefs' || event.key === null) refreshHomeClock();
+    if (
+      event.key === 'd3s:prefs' ||
+      event.key === 'd3s:study:v1' ||
+      event.key === 'd3s:quiz-history' ||
+      event.key === 'd3s:practice-activity-days' ||
+      event.key === 'quiz-history' ||
+      event.key === 'practice-activity-days' ||
+      (typeof event.key === 'string' && /^(?:d3s:)?practice-session-/.test(event.key)) ||
+      event.key === null
+    ) refreshHomeClock();
   });
+  window.addEventListener('study-storage-cleared', refreshHomeClock);
+  window.addEventListener('study-storage-hydrated', refreshHomeClock);
   window.addEventListener('focus', refreshHomeClock);
   window.addEventListener('pageshow', function(event) {
     if (event.persisted) refreshHomeClock();
@@ -1183,23 +1220,54 @@ function renderStreak() {
     'aria-label',
     count > 0
       ? count + ' day study streak - keep it up!'
-      : 'No streak yet. Review a card or submit a quiz to start one.'
+      : 'No streak yet. Review a card, complete a practice question, or submit a quiz to start one.'
   );
 }
 
 function renderPracticeCount() {
   var practiceValue = document.getElementById('practiceValue');
   if (!practiceValue) return;
-  var progress = Storage.get(Storage.keys.practiceProgress) || {};
-  var done = Object.values(progress).filter(function(p) { return p.completed; }).length;
+  var card = practiceValue.closest('.stat-card');
+  var done;
+  try { done = readPracticeCount(); }
+  catch (error) {
+    practiceValue.textContent = '—';
+    if (card) card.setAttribute('aria-label', 'Practice count unavailable');
+    console.warn('Practice count unavailable:', error);
+    return;
+  }
   practiceValue.textContent = done;
+  if (card) {
+    card.setAttribute(
+      'aria-label',
+      done > 0
+        ? done + ' practice question' + (done === 1 ? '' : 's') + ' completed'
+        : 'No practice questions completed yet'
+    );
+  }
 }
 
 function renderQuizCount() {
   var quizValue = document.getElementById('quizValue');
   if (!quizValue) return;
-  var scores = Storage.get(Storage.keys.quizScores) || [];
-  quizValue.textContent = scores.length;
+  var card = quizValue.closest('.stat-card');
+  var count;
+  try { count = readQuizCount(); }
+  catch (error) {
+    quizValue.textContent = '—';
+    if (card) card.setAttribute('aria-label', 'Quiz count unavailable');
+    console.warn('Quiz count unavailable:', error);
+    return;
+  }
+  quizValue.textContent = count;
+  if (card) {
+    card.setAttribute(
+      'aria-label',
+      count > 0
+        ? count + ' quiz' + (count === 1 ? '' : 'zes') + ' submitted'
+        : 'No quizzes submitted yet'
+    );
+  }
 }
 
 // ================================

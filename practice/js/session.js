@@ -15,6 +15,7 @@ const S = {
   targetId:  '',
   index:     0,
   done:      new Set(),
+  lastCompletedAt: null,
   sort:      'default',
   key:       '',
   startTime: 0,
@@ -31,6 +32,29 @@ const S = {
 };
 
 const SUBJECTS = ['CST201','CST203','CST205','CST207','CST209'];
+const PRACTICE_DAYS_KEY = 'practice-activity-days';
+
+function localDayKey(ms = Date.now()) {
+  const d = new Date(ms);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function recordPracticeDay(ms = Date.now()) {
+  try {
+    const raw = StudyStorage.legacy.getItem(PRACTICE_DAYS_KEY);
+    let parsed = [];
+    if (raw) {
+      try { parsed = JSON.parse(raw); } catch { parsed = []; }
+    }
+    const days = new Set(Array.isArray(parsed)
+      ? parsed.filter(v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v))
+      : []);
+    days.add(localDayKey(ms));
+    const sorted = [...days].sort().slice(-3660);
+    StudyStorage.legacy.setItem(PRACTICE_DAYS_KEY, JSON.stringify(sorted));
+  } catch {}
+}
 
 /* ═══════════════════════════════ BOOT */
 document.addEventListener('DOMContentLoaded', async () => {
@@ -194,9 +218,13 @@ function checkResume() {
   let saved;
   try { saved = JSON.parse(StudyStorage.legacy.getItem(S.key)); } catch {}
   const completed = normalizeCompleted(saved?.completed);
+  const priorCompletedAt = saved?.lastCompletedAt !== undefined
+    ? saved.lastCompletedAt
+    : (completed.length > 0 && saved?.lastVisited ? saved.lastVisited : null);
   const targetIdx = resolveTargetIndex();
   if (targetIdx >= 0) {
     S.done  = new Set(completed);
+    S.lastCompletedAt = priorCompletedAt;
     S.index = targetIdx;
     S.deepLinkResolvedId = S.questions[targetIdx].id;
     begin();
@@ -228,6 +256,7 @@ function checkResume() {
   document.getElementById('resume-btn').addEventListener('click', () => {
     modal.hidden = true;
     S.done  = new Set(completed);
+    S.lastCompletedAt = priorCompletedAt;
     S.index = idx;
     begin();
   }, { once: true });
@@ -239,7 +268,7 @@ function checkResume() {
   }, { once: true });
 }
 
-function startFresh() { S.done = new Set(); S.index = 0; begin(); }
+function startFresh() { S.done = new Set(); S.lastCompletedAt = null; S.index = 0; begin(); }
 
 function begin() {
   document.getElementById('question-card').hidden = false;
@@ -792,6 +821,8 @@ function toggleDone() {
     document.getElementById('question-card').classList.remove('is-done');
   } else {
     S.done.add(q.id);
+    S.lastCompletedAt = new Date().toISOString();
+    recordPracticeDay(Date.now());
     updateDoneUI(true);
     document.getElementById('question-card').classList.add('is-done');
     spawnRipple(document.getElementById('mark-btn'));
@@ -999,9 +1030,10 @@ function updateProgress() {
 function saveProgress() {
   try {
     StudyStorage.legacy.setItem(S.key, JSON.stringify({
-      completed:    [...S.done],
-      currentIndex: S.index,
-      lastVisited:  new Date().toISOString()
+      completed:       [...S.done],
+      currentIndex:    S.index,
+      lastVisited:     new Date().toISOString(),
+      lastCompletedAt: S.lastCompletedAt
     }));
   } catch {}
 }
@@ -1062,6 +1094,7 @@ function spawnConfetti() {
 function practiceAgain() {
   StudyStorage.legacy.removeItem(S.key);
   S.done      = new Set();
+  S.lastCompletedAt = null;
   S.index     = 0;
   S.questions = sortQ(S.filtered, S.sort);
   document.getElementById('completion-overlay').hidden = true;

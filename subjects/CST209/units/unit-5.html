@@ -373,6 +373,16 @@ TRIE-INSERT(root, word)
   node.isEndOfWord = true
           </pre>
         </div>
+        <div class="algo-box" style="margin-top:0.4rem;">
+          <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Trie Insert</div>
+          <ol style="margin:0.4rem 0 0 1.25rem;line-height:1.8;">
+            <li><strong>Start at the root:</strong> Set your current pointer to the root node of the trie.</li>
+            <li><strong>Follow each letter in order:</strong> Read the word one character at a time from left to right.</li>
+            <li><strong>Create missing branches:</strong> If the current node does not yet have a child edge for this character, create a new empty node and link it under that character.</li>
+            <li><strong>Step down:</strong> Move the current pointer to the child node for that character and continue with the next character.</li>
+            <li><strong>Mark the end of the word:</strong> After processing the final character, mark the current node as the end of a complete word.</li>
+          </ol>
+        </div>
         <div class="pseudocode-box" style="margin-top:0.5rem;">
           <div class="box-title"><i class="fas fa-file-alt"></i> Search</div>
           <pre style="margin:0;font-family:'Courier New',monospace;line-height:1.8;">
@@ -384,6 +394,16 @@ TRIE-SEARCH(root, word)
     node = node.children[c]
   return node.isEndOfWord
           </pre>
+        </div>
+        <div class="algo-box" style="margin-top:0.4rem;">
+          <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Trie Search (Whole Word)</div>
+          <ol style="margin:0.4rem 0 0 1.25rem;line-height:1.8;">
+            <li><strong>Start at the root:</strong> Set your current pointer to the root node of the trie.</li>
+            <li><strong>Walk each letter in order:</strong> For each character of the target word, check whether the current node has a child edge labelled with that character.</li>
+            <li><strong>Fail early if missing:</strong> If no matching child exists, the word is not stored in the trie, so return false immediately.</li>
+            <li><strong>Step down:</strong> Otherwise move to that child node and continue to the next character.</li>
+            <li><strong>Check the word-end marker:</strong> After the last character, return true only if the final node is marked as the end of a complete word; otherwise return false (it is merely a prefix of a longer word).</li>
+          </ol>
         </div>
       </div>
 
@@ -417,6 +437,14 @@ TRIE-SEARCH(root, word)
     if node.children[c] is absent: return false
     node ← node.children[c]
   return true</code></pre>
+<div class="algo-box" style="margin-top:0.6rem;">
+  <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Trie Prefix Check (Starts-With)</div>
+  <ol style="margin:0.4rem 0 0 1.25rem;line-height:1.8;">
+    <li><strong>Start at the root:</strong> Set your current pointer to the root node.</li>
+    <li><strong>Match every character of the prefix:</strong> For each letter in the prefix from left to right, look for a child edge with that letter. If it is absent, return false right away.</li>
+    <li><strong>Confirm the path exists:</strong> Move to each matching child in turn. If you successfully finish every letter of the prefix, return true—even if the final node is not marked as the end of a whole word.</li>
+  </ol>
+</div>
 <p>INSERT and SEARCH above take O(L) for a length-L key when child selection is O(1). Reaching a prefix costs O(L), but listing completions also costs the visited subtree/output size. Dense alphabet arrays need O(R·nodes) child storage; sparse maps use storage closer to the number of actual edges but may change lookup constants or complexity. Hash tables provide expected whole-key lookup, not native prefix enumeration; balanced trees provide ordered traversal but compare strings character by character. Tries trade higher pointer overhead for direct prefix navigation.</p>
 </div>
   </section>
@@ -446,6 +474,17 @@ NAIVE-MATCH(T, P)
     if j == m:
       print "Pattern found at index", i
         </pre>
+      </div>
+
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Naive String Matching</div>
+        <p><strong>Input:</strong> A text string of length n and a pattern string of length m. <strong>Output:</strong> Every starting position where the pattern occurs in the text.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Slide the pattern across every valid start:</strong> Align the start of the pattern at position 0 of the text, then shift it right by one character at a time until the last possible alignment (where the pattern ends at the end of the text).</li>
+          <li><strong>Compare characters left to right:</strong> At the current alignment, match the first character of the pattern with the aligned text character, then the second, and so on, stopping immediately if a mismatch occurs.</li>
+          <li><strong>Report full matches:</strong> If all m characters of the pattern match without a single mismatch, report the current starting position in the text.</li>
+          <li><strong>Advance by one:</strong> Move the pattern forward by exactly one position in the text and repeat until no valid alignment remains.</li>
+        </ol>
       </div>
 
       <div class="trace-box" style="margin-top:0.8rem;">
@@ -515,6 +554,18 @@ RABIN-KARP(T, P, d, q)
       t_hash = (d*(t_hash - T[i]*h) + T[i+m]) mod q
       if t_hash < 0: t_hash += q
         </pre>
+      </div>
+
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Rabin-Karp String Matching</div>
+        <p><strong>Input:</strong> A text of length n, a pattern of length m, a base d, and a prime modulus q. <strong>Output:</strong> Every starting position where the pattern matches the text.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Compute the leading place multiplier:</strong> Calculate the weight of the leftmost character in a window of length m (base raised to the power m − 1, taken modulo q).</li>
+          <li><strong>Hash the pattern and the first window:</strong> Build one hash number for the entire pattern and another for the first m characters of the text by processing them left to right: multiply the running hash by base d, add the next character's numeric value, and take the remainder modulo q.</li>
+          <li><strong>Slide across every valid alignment:</strong> At each starting position, compare the pattern hash with the current text-window hash.</li>
+          <li><strong>Verify matching hashes character by character:</strong> Only when both hashes are equal, check the actual characters of the window against the pattern to rule out a collision (spurious hit). If every character matches, report a true match at this position.</li>
+          <li><strong>Roll the hash forward:</strong> If another alignment remains, update the window hash in constant time by subtracting the outgoing leftmost character (times the leading multiplier), multiplying by base d, and adding the incoming rightmost character—all modulo q. If the remainder turns negative, add q to make it non-negative.</li>
+        </ol>
       </div>
 
       <div class="trace-box" style="margin-top:0.8rem;">
@@ -594,6 +645,18 @@ BUILD-LPS(P, m)
         </pre>
       </div>
 
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Build LPS Array</div>
+        <p><strong>Input:</strong> A pattern string of length m. <strong>Output:</strong> An array where each entry stores the length of the longest proper prefix of the pattern up to that position that is also a suffix.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Set the first entry:</strong> A single-character prefix has no non-empty proper prefix, so set the first LPS entry to 0. Track the current matched prefix length as 0, and begin checking from the second character.</li>
+          <li><strong>On a character match:</strong> If the current character matches the character right after the current matched prefix, extend the matched prefix length by 1, save that length as the LPS value for the current position, and move to the next character.</li>
+          <li><strong>On a mismatch with a non-zero prefix:</strong> If they differ and the current matched prefix length is greater than 0, shrink that length back to the LPS value recorded just before it, and recheck the same pattern character without moving forward.</li>
+          <li><strong>On a mismatch with length 0:</strong> If the matched prefix length is already 0, record 0 as the LPS value for this position and move forward to the next character.</li>
+          <li><strong>Return the table:</strong> Once every character of the pattern has been processed, return the completed LPS array.</li>
+        </ol>
+      </div>
+
       <div class="pseudocode-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-file-alt"></i> Pseudocode: KMP Search</div>
         <pre style="margin:0;font-family:'Courier New',monospace;line-height:1.8;">
@@ -613,6 +676,18 @@ KMP-SEARCH(T, P)
       else:
         i++
         </pre>
+      </div>
+
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): KMP String Search</div>
+        <p><strong>Input:</strong> A text of length n and a pattern of length m. <strong>Output:</strong> Every starting position where the pattern occurs in the text.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Preprocess the pattern:</strong> Build the LPS array for the pattern using the procedure above.</li>
+          <li><strong>Start both pointers at zero:</strong> Place one pointer at the start of the text and one pointer at the start of the pattern.</li>
+          <li><strong>Advance together on a match:</strong> While characters remain in the text, if the current text character matches the current pattern character, advance both pointers forward by one.</li>
+          <li><strong>Record a complete match:</strong> Whenever the pattern pointer reaches the full length of the pattern, report a match starting at the text pointer minus the pattern length. Then fall back the pattern pointer to the LPS value at its previous position so searching continues without missing overlapping matches.</li>
+          <li><strong>Shift smartly on a mismatch:</strong> If the text pointer has not passed the end and the characters differ, check the pattern pointer. If some pattern characters had already matched, jump the pattern pointer back to the LPS value just before it (keeping the text pointer fixed so we never re-scan backwards). Only when the pattern pointer is already at 0 do we advance the text pointer by one.</li>
+        </ol>
       </div>
 
       <div class="trace-box" style="margin-top:0.8rem;">

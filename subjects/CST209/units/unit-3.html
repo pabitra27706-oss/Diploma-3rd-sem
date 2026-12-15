@@ -306,6 +306,17 @@ LINEAR-SEARCH(A, n, key)
   return -1         // Not found
         </pre>
       </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Linear Search</div>
+        <p><strong>Input:</strong> A list of n elements and a target value to find. <strong>Output:</strong> The position of the target if found, or −1 if absent.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Start at the beginning:</strong> Begin examining the first element of the list.</li>
+          <li><strong>Check one element at a time:</strong> Compare the current element with the target value.</li>
+          <li><strong>Return on match:</strong> If the current element equals the target value, immediately return its position and stop.</li>
+          <li><strong>Advance to the next item:</strong> Otherwise, move to the next element and repeat step 2.</li>
+          <li><strong>Report not found:</strong> If you finish scanning the entire list without finding a match, return −1 to indicate the target is absent.</li>
+        </ol>
+      </div>
       <div class="trace-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: A=[10,20,80,30,60,50,110,100,130,170], key=110</div>
         <div class="trace-step"><span class="step-label">i=0:</span> A[0]=10 ≠ 110</div>
@@ -366,6 +377,18 @@ BINARY-SEARCH(A, n, key)
   return -1               // Not found
         </pre>
       </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Binary Search (Iterative)</div>
+        <p><strong>Input:</strong> A sorted list of n elements (in ascending order) and a target value. <strong>Output:</strong> The position of the target if found, or −1 if absent.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Set the search boundaries:</strong> Mark the low end at the first position and the high end at the last position.</li>
+          <li><strong>Repeat while the range is non-empty:</strong> Continue as long as the low boundary has not passed the high boundary.</li>
+          <li><strong>Find the middle element:</strong> Compute the middle position halfway between the low and high boundaries (using the overflow-safe form: low plus half the gap between high and low, rounded down).</li>
+          <li><strong>Compare with the target:</strong> If the middle element equals the target, return the middle position and stop.</li>
+          <li><strong>Discard half the list:</strong> If the middle element is smaller than the target, move the low boundary to one position after the middle so only the right half remains. Otherwise, move the high boundary to one position before the middle so only the left half remains.</li>
+          <li><strong>Report not found:</strong> If the low boundary moves past the high boundary, the target is not in the list, so return −1.</li>
+        </ol>
+      </div>
       <div class="pseudocode-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-file-alt"></i> Pseudocode: Binary Search (Recursive)</div>
         <pre style="margin:0;font-family:'Courier New',monospace;line-height:1.8;">
@@ -378,6 +401,16 @@ BINARY-SEARCH-REC(A, low, high, key)
   else:
     return BINARY-SEARCH-REC(A, low, mid-1, key)
         </pre>
+      </div>
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Binary Search (Recursive)</div>
+        <p><strong>Input:</strong> A sorted list, current low and high boundaries, and a target value. <strong>Output:</strong> The position of the target if found, or −1 if absent.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Base case (empty range):</strong> If the low boundary is greater than the high boundary, the target is absent, so return −1.</li>
+          <li><strong>Find the middle element:</strong> Pick the middle position halfway between the low and high boundaries (using low plus half of the difference, rounded down).</li>
+          <li><strong>Check for a match:</strong> If the middle element equals the target, return the middle position.</li>
+          <li><strong>Search the right or left half recursively:</strong> If the middle element is smaller than the target, repeat this same search from one position after the middle up to the high boundary. Otherwise, repeat it from the low boundary up to one position before the middle.</li>
+        </ol>
       </div>
       <div class="trace-box" style="margin-top:0.6rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: A=[2,3,4,10,40], key=10</div>
@@ -456,6 +489,15 @@ BST-SEARCH(node, key)
     return BST-SEARCH(node.right, key)
           </pre>
         </div>
+        <div class="algo-box" style="margin-top:0.6rem;">
+          <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): BST Search</div>
+          <p><strong>Input:</strong> The root (or current node) of a Binary Search Tree and a target key. <strong>Output:</strong> The matching node if found, or empty (not found).</p>
+          <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+            <li><strong>Stop at empty or match:</strong> If there is no node here (empty subtree), report that the key was not found. If this node's key equals the target key, return this node.</li>
+            <li><strong>Go left for smaller keys:</strong> If the target key is less than the current node's key, continue searching inside the left subtree.</li>
+            <li><strong>Go right for larger keys:</strong> Otherwise (target key is greater), continue searching inside the right subtree.</li>
+          </ol>
+        </div>
       </div>
 
       <div class="concept-box" style="margin-top:0.8rem;">
@@ -472,6 +514,16 @@ BST-INSERT(root, key)
     root.right = BST-INSERT(root.right, key)
   return root
           </pre>
+        </div>
+        <div class="algo-box" style="margin-top:0.6rem;">
+          <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): BST Insertion (Recursive)</div>
+          <p><strong>Input:</strong> The root of a Binary Search Tree and a new key to insert. <strong>Output:</strong> The root of the updated tree.</p>
+          <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+            <li><strong>Empty position reached:</strong> If the current subtree is empty, create a new leaf node holding the key and return it to be attached here.</li>
+            <li><strong>Insert into left subtree:</strong> If the new key is smaller than the current node's key, recursively insert it into the left subtree and attach the returned subtree as the left child.</li>
+            <li><strong>Insert into right subtree:</strong> If the new key is greater than the current node's key, recursively insert it into the right subtree and attach the returned subtree as the right child.</li>
+            <li><strong>Ignore duplicate and return:</strong> If the key already equals the current node's key, leave the tree unchanged (this version ignores duplicates) and return the current node.</li>
+          </ol>
         </div>
         <div class="trace-box" style="margin-top:0.4rem;">
           <div class="box-title"><i class="fas fa-shoe-prints"></i> Insert 65 into the BST above</div>
@@ -536,6 +588,21 @@ BST-DELETE(root, key)
     root.key ← next.key
     root.right ← BST-DELETE(root.right,next.key)
   return root</code></pre>
+<div class="algo-box" style="margin-top:0.6rem;">
+  <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Iterative BST Insert and BST Delete</div>
+  <p><strong>Iterative Insertion (uses constant extra space):</strong></p>
+  <ol style="margin:0.3rem 0 0.6rem 1.25rem;line-height:1.8;">
+    <li><strong>Start at the root:</strong> Track both the current node (starting at the root) and its parent (initially empty).</li>
+    <li><strong>Walk down to an empty slot:</strong> While the current node exists, remember it as the parent. If the new key matches its key, stop and return the unchanged tree. Otherwise move left if the new key is smaller, or right if it is larger.</li>
+    <li><strong>Attach the new leaf:</strong> Create a new leaf node holding the key. If the parent is empty (the tree was empty), the new node becomes the root. Otherwise attach it as the parent's left child if smaller, or right child if larger, and return the root.</li>
+  </ol>
+  <p><strong>Deletion (handles zero, one, or two children):</strong></p>
+  <ol style="margin:0.3rem 0 0 1.25rem;line-height:1.8;">
+    <li><strong>Find the key to remove:</strong> If the current subtree is empty, return empty. If the target key is smaller than the current node's key, delete recursively from the left subtree; if larger, delete recursively from the right subtree.</li>
+    <li><strong>Leaf or one-child node:</strong> When the matching node is found, if it has no left child, replace it with its right child (which is empty for a leaf). If it has no right child, replace it with its left child.</li>
+    <li><strong>Two-child node:</strong> Find the smallest key in its right subtree (the in-order successor), copy that successor's key into the current node, and recursively delete that duplicate successor from the right subtree. Return the updated subtree root.</li>
+  </ol>
+</div>
 <p>Three independent deletion drills on the original 50-rooted tree: remove leaf 20 by replacing its parent's left link with NIL; after inserting 65 below 60, remove one-child node 60 by linking 70.left to 65; remove two-child root 50 by copying successor 60 into the root and deleting the old 60 node. Do not delete an entire subtree or leave a duplicate successor. When nodes contain records, move the associated value with its key. In C/C++, reclaim the detached node using the appropriate memory convention.</p><figure><svg width="100%" viewBox="0 0 560 270" role="img" aria-labelledby="bst-successor-example-title bst-successor-example-desc"><title id="bst-successor-example-title">bst successor example</title><desc id="bst-successor-example-desc">50 to 30: ; 50 to 70: ; 30 to 20: ; 30 to 40: ; 70 to 60: ; 70 to 80: </desc><defs><marker id="bst-successor-example-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/></marker></defs><line x1="264.7" y1="41.3" x2="160.3" y2="118.7" stroke="currentColor" marker-end="url(#bst-successor-example-arrow)"/><text x="217.5" y="75.0" fill="currentColor"></text><line x1="295.3" y1="41.3" x2="399.7" y2="118.7" stroke="currentColor" marker-end="url(#bst-successor-example-arrow)"/><text x="352.5" y="75.0" fill="currentColor"></text><line x1="133.5" y1="145.1" x2="76.5" y2="219.9" stroke="currentColor" marker-end="url(#bst-successor-example-arrow)"/><text x="110.0" y="177.5" fill="currentColor"></text><line x1="155.5" y1="145.8" x2="204.5" y2="219.2" stroke="currentColor" marker-end="url(#bst-successor-example-arrow)"/><text x="185.0" y="177.5" fill="currentColor"></text><line x1="404.5" y1="145.8" x2="355.5" y2="219.2" stroke="currentColor" marker-end="url(#bst-successor-example-arrow)"/><text x="385.0" y="177.5" fill="currentColor"></text><line x1="426.5" y1="145.1" x2="483.5" y2="219.9" stroke="currentColor" marker-end="url(#bst-successor-example-arrow)"/><text x="460.0" y="177.5" fill="currentColor"></text><circle cx="280" cy="30" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="280" y="35" text-anchor="middle" fill="currentColor">50</text><circle cx="145" cy="130" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="145" y="135" text-anchor="middle" fill="currentColor">30</text><circle cx="415" cy="130" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="415" y="135" text-anchor="middle" fill="currentColor">70</text><circle cx="65" cy="235" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="65" y="240" text-anchor="middle" fill="currentColor">20</text><circle cx="215" cy="235" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="215" y="240" text-anchor="middle" fill="currentColor">40</text><circle cx="345" cy="235" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="345" y="240" text-anchor="middle" fill="currentColor">60</text><circle cx="495" cy="235" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="495" y="240" text-anchor="middle" fill="currentColor">80</text></svg><figcaption>50 to 30: ; 50 to 70: ; 30 to 20: ; 30 to 40: ; 70 to 60: ; 70 to 80: </figcaption></figure>
 </div>
   </section>
@@ -1358,6 +1425,16 @@ BINARY-SEARCH(A, n, key)
     else: high=mid-1
   return -1
               </pre>
+            </div>
+            <div class="algo-box" style="margin-top:0.5rem;">
+              <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Binary Search</div>
+              <ol style="margin:0.4rem 0 0 1.25rem;line-height:1.8;">
+                <li>Set the low marker to the first position and the high marker to the last position of the sorted array.</li>
+                <li>While the low marker is less than or equal to the high marker, pick the middle position between them.</li>
+                <li>If the middle value matches the target, return the middle position and stop.</li>
+                <li>If the middle value is smaller than the target, move the low marker to one past the middle; otherwise move the high marker to one before the middle.</li>
+                <li>If the range becomes empty without a match, return −1.</li>
+              </ol>
             </div>
             <div class="trace-box" style="margin-top:0.5rem;">
               <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: key=23, n=10</div>

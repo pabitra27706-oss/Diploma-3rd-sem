@@ -445,6 +445,17 @@ KAHN-TOPOLOGICAL-SORT(G)
   return result
           </pre>
         </div>
+        <div class="algo-box" style="margin-top:0.6rem;">
+          <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Kahn's Topological Sort</div>
+          <p><strong>Input:</strong> A directed graph. <strong>Output:</strong> A valid topological ordering of its vertices, or a message reporting a cycle.</p>
+          <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+            <li><strong>Count incoming edges:</strong> For every vertex, count how many directed edges point into it (its in-degree).</li>
+            <li><strong>Load starting vertices into a queue:</strong> Create a queue and place inside it every vertex whose in-degree is 0 (no prerequisites left). Create an empty result list.</li>
+            <li><strong>Process vertices level by level:</strong> While the queue is not empty, remove the front vertex and append it to the result list.</li>
+            <li><strong>Update its neighbours:</strong> For every vertex reachable by one outgoing edge from the removed vertex, decrease its in-degree by 1. If its in-degree drops to 0, add it to the back of the queue.</li>
+            <li><strong>Check for cycles and finish:</strong> Once the queue is empty, compare the number of vertices in the result list to the total number of vertices. If fewer vertices were placed, the graph contains a cycle and no topological order exists; otherwise return the result list.</li>
+          </ol>
+        </div>
       </div>
 
       <div class="concept-box" style="margin-top:0.8rem;">
@@ -467,6 +478,17 @@ DFS-VISIT(u, visited, S)
       DFS-VISIT(v, visited, S)
   S.push(u)    // push after all descendants
           </pre>
+        </div>
+        <div class="algo-box" style="margin-top:0.6rem;">
+          <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): DFS-Based Topological Sort</div>
+          <p><strong>Input:</strong> A directed acyclic graph (DAG). <strong>Output:</strong> A valid topological ordering of its vertices.</p>
+          <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+            <li><strong>Prepare tracking structures:</strong> Create an empty stack and mark every vertex in the graph as unvisited.</li>
+            <li><strong>Visit every vertex:</strong> Loop through all vertices of the graph. Whenever you find an unvisited vertex, start a depth-first visit from it.</li>
+            <li><strong>Explore outgoing neighbours first:</strong> Inside a depth-first visit to a vertex, immediately mark it as visited, then recursively visit each of its unvisited outgoing neighbours.</li>
+            <li><strong>Push after finishing descendants:</strong> Only after all outgoing paths from a vertex have completely finished, push that vertex onto the stack.</li>
+            <li><strong>Reverse to get the order:</strong> When every vertex has been visited, pop or read the stack from top to bottom (reversing the push order) to obtain the topological ordering. (To also detect cycles in a general directed graph, track active recursion-path vertices and report a cycle if an edge leads back to an active vertex.)</li>
+          </ol>
         </div>
       </div>
 
@@ -563,6 +585,18 @@ PRIM(G, start)
         </pre>
       </div>
 
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Prim's Algorithm (MST)</div>
+        <p><strong>Input:</strong> A connected, weighted, undirected graph and a starting vertex. <strong>Output:</strong> The edges forming a Minimum Spanning Tree.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Initialize all vertices:</strong> Mark every vertex as not yet in the tree, set its parent to empty, and set its minimum connecting edge cost to infinity.</li>
+          <li><strong>Start at the chosen vertex:</strong> Set the starting vertex's connecting cost to 0 so it will be picked first.</li>
+          <li><strong>Grow the tree one vertex at a time:</strong> Repeat as many times as there are vertices. Pick the vertex not yet in the tree that has the smallest connecting cost, and add it to the tree. (If the smallest remaining cost is still infinity, the graph is disconnected and no spanning tree exists.)</li>
+          <li><strong>Update neighbouring vertices:</strong> For every neighbour of the newly added vertex that is not yet in the tree, check the connecting edge's weight. If this edge is cheaper than the neighbour's stored cost, replace the stored cost with this weight and record the newly added vertex as that neighbour's parent.</li>
+          <li><strong>Read out the MST edges:</strong> After all vertices are included, every vertex except the starting vertex contributes one MST edge linking it to its recorded parent.</li>
+        </ol>
+      </div>
+
       <div class="trace-box" style="margin-top:0.8rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: Prim's Algorithm</div>
         <p style="margin:0.3rem 0;font-size:0.9rem;">Graph vertices: A,B,C,D,E. Edges: A-B(2), A-D(6), B-C(3), B-D(8), B-E(5), C-E(7), D-E(9). Start at A.</p>
@@ -620,6 +654,18 @@ KRUSKAL(G)
         </pre>
       </div>
 
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Kruskal's Algorithm (MST)</div>
+        <p><strong>Input:</strong> A weighted, undirected graph with V vertices. <strong>Output:</strong> A Minimum Spanning Tree (or a minimum spanning forest if the graph is disconnected).</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Sort all edges by weight:</strong> Arrange all edges of the graph in ascending order from smallest weight to largest weight.</li>
+          <li><strong>Start with an empty tree and separate components:</strong> Create an empty set for MST edges, and place each vertex in its own separate group using Union-Find.</li>
+          <li><strong>Inspect edges from cheapest to costliest:</strong> Take each edge in sorted order and check whether its two endpoints currently belong to different groups.</li>
+          <li><strong>Accept safe edges, skip cycles:</strong> If the two endpoints are in different groups, adding the edge cannot form a cycle, so add it to the MST and merge those two groups into one. If they are already in the same group, skip the edge.</li>
+          <li><strong>Stop once complete:</strong> Stop early as soon as V − 1 edges have been added (all vertices are connected), then return the collected MST edges.</li>
+        </ol>
+      </div>
+
       <div class="trace-box" style="margin-top:0.8rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: Kruskal's Algorithm (same graph)</div>
         <p style="margin:0.3rem 0;font-size:0.9rem;">Edges sorted: A-B(2), B-C(3), B-E(5), A-D(6), C-E(7), B-D(8), D-E(9)</p>
@@ -663,6 +709,14 @@ UNION(a,b):
   if rank[x] &lt; rank[y]: swap(x,y)
   parent[y] ← x
   if rank[x] = rank[y]: rank[x] ← rank[x]+1</code></pre>
+<div class="algo-box" style="margin-top:0.6rem;">
+  <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Union-Find (Disjoint Set Union)</div>
+  <ol style="margin:0.4rem 0 0 1.25rem;line-height:1.8;">
+    <li><strong>Make-Set (create a singleton group):</strong> Set the vertex as its own parent (it represents its own group) and set its rank (tree-height estimate) to 0.</li>
+    <li><strong>Find (locate a group's representative with path compression):</strong> If the vertex is not its own parent, recursively find the representative of its parent and point the vertex straight to that representative so future lookups are faster. Return the representative.</li>
+    <li><strong>Union (merge two groups by rank):</strong> Find the representatives of both vertices. If they match, both vertices are already in the same group, so stop. Otherwise attach the lower-rank root underneath the higher-rank root. If both roots had equal rank, attach either one under the other and increase the surviving root's rank by 1.</li>
+  </ol>
+</div>
 <p><strong>Pseudocode convention:</strong> all code on this page is language-neutral pseudocode, not Python. On a disconnected input, Prim must stop when the next key is infinite and report that no spanning tree exists; Kruskal returns a minimum spanning forest. Never print a NIL parent as if it were an edge.</p>
 <p>The matrix Prim implementation performs V scans of up to V keys and neighbours, hence O(V²). A decrease-key binary heap with adjacency lists handles V removals and at most E updates: O((V+E) log V), simplified to O(E log V) on a connected graph. Kruskal sorts E edges in O(E log E); disjoint-set operations with rank and compression take O(E α(V)) amortized, dominated by sorting. O(E log E)=O(E log V) here assumes a simple connected graph. MSTs allow negative edge weights: no shortest-path settling assumption is involved.</p>
 <figure><svg width="100%" viewBox="0 0 560 270" role="img" aria-labelledby="prim-six-vertex-teaching-example-title prim-six-vertex-teaching-example-desc"><title id="prim-six-vertex-teaching-example-title">prim six vertex teaching example</title><desc id="prim-six-vertex-teaching-example-desc">A – B: 4; A – C: 2; B – C: 1; B – D: 5; C – D: 8; C – E: 10; D – E: 2; D – F: 6; E – F: 3</desc><defs><marker id="prim-six-vertex-teaching-example-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/></marker></defs><line x1="63.8" y1="62.4" x2="206.2" y2="42.6" stroke="currentColor"/><text x="140.0" y="47.5" fill="currentColor">4</text><line x1="53.7" y1="81.9" x2="116.3" y2="203.1" stroke="currentColor"/><text x="90.0" y="137.5" fill="currentColor">2</text><line x1="215.8" y1="56.6" x2="134.2" y2="203.4" stroke="currentColor"/><text x="180.0" y="125.0" fill="currentColor">1</text><line x1="242.9" y1="46.5" x2="317.1" y2="73.5" stroke="currentColor"/><text x="285.0" y="55.0" fill="currentColor">5</text><line x1="140.8" y1="209.5" x2="319.2" y2="90.5" stroke="currentColor"/><text x="235.0" y="145.0" fill="currentColor">8</text><line x1="144.0" y1="221.2" x2="341.0" y2="233.8" stroke="currentColor"/><text x="247.5" y="222.5" fill="currentColor">10</text><line x1="338.0" y1="98.8" x2="357.0" y2="216.2" stroke="currentColor"/><text x="352.5" y="152.5" fill="currentColor">2</text><line x1="352.8" y1="86.6" x2="492.2" y2="138.4" stroke="currentColor"/><text x="427.5" y="107.5" fill="currentColor">6</text><line x1="376.3" y1="225.2" x2="493.7" y2="154.8" stroke="currentColor"/><text x="440.0" y="185.0" fill="currentColor">3</text><circle cx="45" cy="65" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="45" y="70" text-anchor="middle" fill="currentColor">A</text><circle cx="225" cy="40" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="225" y="45" text-anchor="middle" fill="currentColor">B</text><circle cx="125" cy="220" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="125" y="225" text-anchor="middle" fill="currentColor">C</text><circle cx="335" cy="80" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="335" y="85" text-anchor="middle" fill="currentColor">D</text><circle cx="360" cy="235" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="360" y="240" text-anchor="middle" fill="currentColor">E</text><circle cx="510" cy="145" r="17" fill="var(--card-bg)" stroke="currentColor"/><text x="510" y="150" text-anchor="middle" fill="currentColor">F</text></svg><figcaption>A – B: 4; A – C: 2; B – C: 1; B – D: 5; C – D: 8; C – E: 10; D – E: 2; D – F: 6; E – F: 3</figcaption></figure><div class="table-wrapper"><table class="data-table"><caption>Prim: six-vertex teaching example, start A</caption><thead><tr><th scope="col">Chosen vertex</th><th scope="col">Keys A,B,C,D,E,F after relaxation</th><th scope="col">Parents A,B,C,D,E,F</th></tr></thead><tbody><tr><td>A</td><td>0, 4, 2, ∞, ∞, ∞</td><td>—, A, A, —, —, —</td></tr><tr><td>C</td><td>0, 1, 2, 8, 10, ∞</td><td>—, C, A, C, C, —</td></tr><tr><td>B</td><td>0, 1, 2, 5, 10, ∞</td><td>—, C, A, B, C, —</td></tr><tr><td>D</td><td>0, 1, 2, 5, 2, 6</td><td>—, C, A, B, D, D</td></tr><tr><td>E</td><td>0, 1, 2, 5, 2, 3</td><td>—, C, A, B, D, E</td></tr><tr><td>F</td><td>0, 1, 2, 5, 2, 3</td><td>—, C, A, B, D, E</td></tr></tbody></table></div>
@@ -725,6 +779,17 @@ DIJKSTRA(G, source)
 
   return dist[]
         </pre>
+      </div>
+
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Dijkstra's Shortest Path</div>
+        <p><strong>Input:</strong> A weighted graph with non-negative edge weights and a source vertex. <strong>Output:</strong> The shortest distance from the source to every vertex.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Initialize distances and visited status:</strong> Set every vertex's tentative distance to infinity, except the source vertex, which gets distance 0. Mark all vertices as unvisited.</li>
+          <li><strong>Select the closest unvisited vertex:</strong> Repeat up to V times. Among all vertices that have not been visited yet, pick the one with the smallest tentative distance, and permanently mark it as visited.</li>
+          <li><strong>Relax all outgoing edges to unvisited neighbours:</strong> For each unvisited neighbour of the chosen vertex, add the edge weight to the chosen vertex's distance. If this new distance is strictly smaller than the neighbour's current tentative distance, update the neighbour's tentative distance to this shorter value.</li>
+          <li><strong>Return the shortest distances:</strong> After all vertices are settled, the distance table holds the shortest-path length from the source to every reachable vertex (unreachable vertices remain at infinity).</li>
+        </ol>
       </div>
 
       <div class="trace-box" style="margin-top:0.8rem;">
@@ -795,6 +860,17 @@ BELLMAN-FORD(G, source)
         </pre>
       </div>
 
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Bellman-Ford Shortest Path</div>
+        <p><strong>Input:</strong> A directed weighted graph (negative weights allowed) and a source vertex. <strong>Output:</strong> Shortest distances from the source, or a warning if a negative-weight cycle is reachable.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Initialize distances:</strong> Set the tentative distance of every vertex to infinity, and set the source vertex's distance to 0.</li>
+          <li><strong>Relax every edge V − 1 times:</strong> Perform V − 1 full passes over all edges in the graph. In each pass, for every edge going from vertex u to vertex v with weight w, if going through u improves the known distance to v (that is, u's distance plus w is smaller than v's current distance), update v's distance to that smaller sum.</li>
+          <li><strong>Check for a negative-weight cycle:</strong> Perform one extra pass over every edge. If any edge can still reduce a vertex's distance after V − 1 passes, report that a negative-weight cycle exists and stop.</li>
+          <li><strong>Return the distances:</strong> Otherwise, return the finalized distance table containing the shortest distance from the source to every vertex.</li>
+        </ol>
+      </div>
+
       <div class="trace-box" style="margin-top:0.8rem;">
         <div class="box-title"><i class="fas fa-shoe-prints"></i> Trace: Bellman-Ford from vertex A</div>
         <p style="margin:0.3rem 0;font-size:0.9rem;">Graph: A→B(4), A→C(2), B→D(-3), C→B(1), D→E(2). Source: A.</p>
@@ -844,6 +920,18 @@ FLOYD-WARSHALL(W)
 
   return dist[][]
         </pre>
+      </div>
+
+      <div class="algo-box" style="margin-top:0.6rem;">
+        <div class="box-title"><i class="fas fa-list-ol"></i> Algorithm (Plain English): Floyd-Warshall (All-Pairs Shortest Paths)</div>
+        <p><strong>Input:</strong> A weight matrix holding direct edge weights (0 on the diagonal, infinity where no direct edge exists). <strong>Output:</strong> A matrix of shortest distances between every pair of vertices.</p>
+        <ol style="margin:0.5rem 0 0 1.25rem;line-height:1.8;">
+          <li><strong>Copy the initial weights:</strong> Create a distance table that starts as an exact copy of the input weight matrix.</li>
+          <li><strong>Allow one intermediate vertex at a time:</strong> Loop over every vertex k from 1 to V, treating k as a newly allowed stopover point.</li>
+          <li><strong>Check every pair of vertices:</strong> For every starting vertex i and every destination vertex j, compare the current shortest distance from i to j against the two-part detour from i to k followed by k to j.</li>
+          <li><strong>Update if the detour is shorter:</strong> Whenever going through k gives a smaller total distance than the stored distance from i to j, replace the stored entry with that smaller sum.</li>
+          <li><strong>Return the completed matrix:</strong> After every vertex has served as a stopover, the distance table contains the shortest path length for every pair of vertices (and any negative value on the diagonal indicates a negative-weight cycle).</li>
+        </ol>
       </div>
 
       <div class="trace-box" style="margin-top:0.8rem;">
